@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: rattleskin
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/overview
+    disk:
+      name: rattleskin-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "3477"
+      - key: RATTLESKIN_DB
+        value: /var/data/rattleskin.sqlite
+      - key: OPENLUMA_URL
+        value: https://events.rattle.skin
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false

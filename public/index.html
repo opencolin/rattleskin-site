@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>rattle.skin — Rattleskin | Rattle Community, Meetups &amp; Repo Radar</title>
+  <meta name="description" content="Unofficial open-source community hub for the Rattle programming language & AnTT: join meetups, watch repos, review open PRs and issues, and browse verified projects with honest proof boundaries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 2L19 7L12 12L5 7L12 2Z" />
+          <path d="M12 8L19 13L12 18L5 13L12 8Z" />
+          <path d="M12 14L17 18L12 22L7 18L12 14Z" />
+        </svg>
+        <span>rattleskin<span class="brand-tld"> / rattle.skin</span></span>
+      </a>
+      <div class="header-right">
+        <nav class="nav" aria-label="Primary">
+          <a href="#meetups" data-i18n="nav.meetups">Meetups</a>
+          <a href="#queue" data-i18n="nav.queue">Review Queue</a>
+          <a href="#repos" data-i18n="nav.repos">Watched Repos</a>
+          <a href="#projects" data-i18n="nav.projects">Projects</a>
+          <a href="#digest" data-i18n="nav.digest">Daily Digest</a>
+          <a class="nav-rss" href="/feed.xml">RSS</a>
+          <button class="nav-rss nav-mcp" id="open-mcp-modal" type="button">MCP</button>
+        </nav>
+        <button class="shed-btn" id="shed-theme-btn" type="button" title="Toggle Obsidian / Shed Parchment theme">Shed</button>
+        <select class="lang-select" id="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="zh">中文</option>
+          <option value="ko">한국어</option>
+          <option value="pt">PT</option>
+          <option value="ru">RU</option>
+        </select>
+        <div id="auth-controls" class="auth-controls">
+          <a class="btn btn-sm" id="openluma-signin-link" href="http://localhost:3488/sign-in?callbackUrl=http%3A%2F%2Flocalhost%3A3477%2F">Sign In</a>
+        </div>
+      </div>
+    </div>
+    <div class="rattle-progress" id="rattle-progress" aria-hidden="true">
+      <a class="rattle-seg" data-target="meetups" href="#meetups" title="Meetups"></a>
+      <a class="rattle-seg" data-target="queue" href="#queue" title="Review Queue"></a>
+      <a class="rattle-seg" data-target="repos" href="#repos" title="Watched Repos"></a>
+      <a class="rattle-seg" data-target="projects" href="#projects" title="Projects"></a>
+      <a class="rattle-seg" data-target="digest" href="#digest" title="Daily Digest"></a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="scale-mesh" aria-hidden="true"></div>
+      <div class="scale-shimmer" aria-hidden="true"></div>
+      <div class="wrap hero-grid stagger">
+        <div class="reveal">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="hero.eyebrow">Unofficial Rattle &amp; AnTT Community Hub</span>
+          </div>
+          <h1 data-i18n-html="hero.title">A single byte is deadly.<br /><em>Prove yours with Rattle.</em></h1>
+          <p class="hero-lead" data-i18n="hero.lead">
+            Rattleskin tracks active Rattle &amp; AnTT repositories, surfaces open issues and pull requests ready for review, catalogs community builds with explicit proof boundaries, and hosts builder meetups.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#meetups" data-i18n="meetups.rsvp">RSVP for Meetup #01</a>
+            <a class="btn" href="#queue" data-i18n="hero.ctaQueue">Browse Review Queue</a>
+            <button class="btn" id="open-project-modal" type="button" data-i18n="hero.ctaProject">+ Add Your Project</button>
+          </div>
+        </div>
+
+        <div class="telemetry reveal" aria-label="Live ecosystem counts">
+          <div class="stat">
+            <div class="stat-value" id="stat-repos">—</div>
+            <div class="stat-label" data-i18n="stat.repos">Watched Repos</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-prs">—</div>
+            <div class="stat-label" data-i18n="stat.prs">Open PRs</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-issues">—</div>
+            <div class="stat-label" data-i18n="stat.issues">Open Issues</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-projects">—</div>
+            <div class="stat-label" data-i18n="stat.projects">Listed Projects</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01: Featured Meetup & OpenLuma (Moved to Top!) -->
+    <section class="section" id="meetups">
+      <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker" data-i18n="meetups.kicker">01 / Gatherings &amp; Discussion</div>
+            <h2 data-i18n="meetups.title">Meetups &amp; Proof Jams</h2>
+            <p class="section-sub" data-i18n="meetups.sub">In-person and virtual sessions for systems engineers, formal-methods researchers, and agentic-verification builders.</p>
+          </div>
+        </div>
+
+        <div class="meetup-grid">
+          <article class="meetup-card meetup-banner scale-corner">
+            <div class="meetup-meta">
+              <span data-i18n="meetups.badge1">MEETUP #01</span>
+              <span data-i18n="meetups.badge2">SAN FRANCISCO + LIVESTREAM</span>
+              <span data-i18n="meetups.badge3">JANUARY 2027</span>
+            </div>
+            <h3 data-i18n="meetups.cardTitle">Rattleskin #01: Proving Real Systems Down to x86</h3>
+            <p class="card-desc" data-i18n="meetups.cardDesc">
+              A hands-on evening dissecting Rattle's MIR logic, AnTT's cubical tactics, and the verified AVX-512 zlib demo — followed by a live 60-minute Proof Jam where attendees pair with agents to close real AnTT goals.
+            </p>
+            <ul class="agenda">
+              <li><time>18:00</time><span data-i18n="meetups.a1">Doors, pizza, and pre-bootstrapped Rattle cloud sandboxes</span></li>
+              <li><time>18:30</time><span data-i18n="meetups.a2">Architecture walkthrough: Rattle MIR → AnTT → x86-model</span></li>
+              <li><time>19:15</time><span data-i18n-html="meetups.a3">Lightning talks: <code>proofloop</code>, parser spec bugs, and OSS ports</span></li>
+              <li><time>19:45</time><span data-i18n="meetups.a4">Live Proof Jam: verify a tiny parser or SIMD kernel in 60 min</span></li>
+            </ul>
+            <div class="hero-actions">
+              <a class="btn btn-primary" id="openluma-rsvp-link" href="http://localhost:3488/e/rattleskin-01" target="_blank" rel="noreferrer" data-i18n="meetups.rsvp">RSVP on OpenLuma ↗</a>
+              <a class="btn" href="https://github.com/anthropics/rattle/issues" target="_blank" rel="noreferrer" data-i18n="meetups.talk">Propose a Lightning Talk</a>
+            </div>
+          </article>
+
+          <div class="channel-list">
+            <a class="channel-card" href="https://github.com/anthropics/rattle" target="_blank" rel="noreferrer">
+              <h4>anthropics/rattle ↗</h4>
+              <p data-i18n="ch.1">Upstream research preview repository: compiler, AnTT proof assistant, and formal x86-64 Linux model.</p>
+            </a>
+            <a class="channel-card" href="https://github.com/anthropics/rattle/issues" target="_blank" rel="noreferrer">
+              <h4 data-i18n="ch.2title">Upstream Issues &amp; Soundness Notes ↗</h4>
+              <p data-i18n="ch.2">Track frontend bugs, AnTT soundness findings, and community forks as they emerge.</p>
+            </a>
+            <a class="channel-card" href="#digest">
+              <h4 data-i18n="ch.3title">Zulip / Community Forum (Launching)</h4>
+              <p data-i18n="ch.3">Threaded formal-methods discussions for AnTT goal debugging, tactic sharing, and spec reviews. Join the digest for the invite.</p>
+            </a>
+            <a class="channel-card" href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md" target="_blank" rel="noreferrer">
+              <h4 data-i18n="ch.4title">Read the Threat Model First ↗</h4>
+              <p data-i18n="ch.4">Rattle is an unaudited research preview. Always read what is proved vs. trusted before relying on any verdict.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: Review Queue: Issues & PRs -->
+    <section class="section" id="queue">
+      <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker" data-i18n="queue.kicker">02 / Live Radar</div>
+            <h2 data-i18n="queue.title">Issues &amp; PRs Up for Review</h2>
+            <p class="section-sub" data-i18n-html="queue.sub">Aggregated across <code>anthropics/rattle</code> and every community-submitted repository. Click any row to review or comment directly on GitHub.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-toggle" id="translate-btn" type="button" data-i18n="queue.translateBtn">Translate Titles</button>
+            <button class="btn btn-sm" id="sync-btn" type="button" data-i18n="queue.sync">Sync GitHub Now</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="seg" role="tablist" aria-label="Filter by type">
+            <button type="button" class="active" data-kind="all" data-i18n="queue.all">All</button>
+            <button type="button" data-kind="pr" data-i18n="queue.prs">Pull Requests</button>
+            <button type="button" data-kind="issue" data-i18n="queue.issues">Issues</button>
+          </div>
+          <select class="select" id="repo-filter" aria-label="Filter by repository">
+            <option value="" data-i18n="queue.allRepos">All watched repos</option>
+          </select>
+          <input class="input" id="queue-search" type="search" data-i18n-placeholder="queue.search" placeholder="Filter by title, @author, or label..." />
+        </div>
+
+        <div class="queue-list" id="queue-list">
+          <div class="empty-state" data-i18n="queue.loading">Syncing open issues and pull requests from GitHub...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03: Watched Repos -->
+    <section class="section" id="repos">
+      <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker" data-i18n="repos.kicker">03 / Watched Repositories</div>
+            <h2 data-i18n="repos.title">Tracked Rattle &amp; AnTT Repos</h2>
+            <p class="section-sub" data-i18n="repos.sub">Submit any public GitHub repository to watch. Rattleskin validates it against GitHub, pulls its open issues and PRs into the queue, and includes it in the daily digest.</p>
+          </div>
+        </div>
+
+        <div class="repos-grid" id="repos-grid"></div>
+
+        <div class="inline-panel">
+          <form class="inline-form" id="watch-repo-form">
+            <input class="input" id="watch-repo-input" name="repo" type="text" required data-i18n-placeholder="repos.placeholderRepo" placeholder="owner/repo or https://github.com/owner/repo" />
+            <input class="input" id="watch-repo-by" name="submitted_by" type="text" data-i18n-placeholder="repos.placeholderBy" placeholder="Your @handle (optional)" />
+            <button class="btn btn-primary" type="submit" data-i18n="repos.submit">Watch Repository</button>
+          </form>
+          <div class="form-msg" id="watch-repo-msg" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: Projects Directory -->
+    <section class="section" id="projects">
+      <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker" data-i18n="projects.kicker">04 / Ecosystem Directory</div>
+            <h2 data-i18n="projects.title">Community Projects &amp; Proof Boundaries</h2>
+            <p class="section-sub" data-i18n="projects.sub">No hype, no ambiguity. Every listing states explicitly what is proved and what remains trusted.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="open-project-modal-2" type="button" data-i18n="projects.add">+ Add Your Project</button>
+        </div>
+
+        <div class="repos-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- 05: Daily Digest -->
+    <section class="section" id="digest">
+      <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
+      <div class="wrap">
+        <div class="digest-box">
+          <div>
+            <div class="section-kicker" data-i18n="digest.kicker">05 / Daily Signal</div>
+            <h2 data-i18n="digest.title">Daily Digest Across All Watched Repos</h2>
+            <p class="section-sub" data-i18n="digest.sub">One plain-text email at 14:00 UTC: newly opened PRs needing review, active issues, newly verified crates, and meetup dates. Zero marketing.</p>
+            <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-sm" id="preview-digest-btn" type="button" data-i18n="digest.preview">Preview Today's Digest</button>
+              <a class="btn btn-sm" href="/feed.xml" data-i18n="digest.rss">Subscribe via RSS</a>
+            </div>
+          </div>
+          <div>
+            <form class="digest-form" id="subscribe-form">
+              <input class="input" id="sub-email" type="email" required data-i18n-placeholder="digest.placeholder" placeholder="you@domain.com" />
+              <button class="btn btn-primary" type="submit" data-i18n="digest.submit">Subscribe</button>
+            </form>
+            <div class="form-msg" id="subscribe-msg" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span data-i18n="footer.left">rattleskin (rattle.skin) — independent, open-source community hub. Not affiliated with Anthropic.</span>
+      <span><span data-i18n="footer.right">Apache-2.0 · Built with Bun + SQLite ·</span> <a href="/feed.xml" style="text-decoration:underline">RSS</a></span>
+    </div>
+  </footer>
+
+  <!-- Modal: Add Project -->
+  <div class="modal-backdrop" id="project-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="project-modal-title">
+      <div class="modal-head">
+        <h3 id="project-modal-title" data-i18n="modal.projectTitle">Add a Rattle Project</h3>
+        <button class="btn btn-sm" id="close-project-modal" type="button" data-i18n="modal.close">Close</button>
+      </div>
+      <form id="project-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="p-name">Project Name</label>
+            <input class="input" id="p-name" name="name" required placeholder="e.g. rattle-lz4" />
+          </div>
+          <div class="field">
+            <label for="p-author">Author @handle</label>
+            <input class="input" id="p-author" name="author_handle" placeholder="github handle" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="p-tagline">One-Line Tagline</label>
+          <input class="input" id="p-tagline" name="tagline" required placeholder="Verified LZ4 block decoder with AVX2 kernels" />
+        </div>
+        <div class="field">
+          <label for="p-repo">Repository URL</label>
+          <input class="input" id="p-repo" name="repo_url" type="url" required placeholder="https://github.com/owner/repo" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="p-cat">Category</label>
+            <select class="select" id="p-cat" name="category" required>
+              <option value="Verified Systems">Verified Systems</option>
+              <option value="Parsers & Codecs">Parsers &amp; Codecs</option>
+              <option value="Agent Tooling">Agent Tooling</option>
+              <option value="Toolchain">Toolchain</option>
+              <option value="Proof Libraries">Proof Libraries</option>
+              <option value="Compilers & VMs">Compilers &amp; VMs</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="p-boundary">Proof Boundary</label>
+            <select class="select" id="p-boundary" name="proof_boundary" required>
+              <option value="Verified to x86">Verified to x86</option>
+              <option value="AnTT Kernel Checked">AnTT Kernel Checked</option>
+              <option value="Spec Check Only">Spec Check Only</option>
+              <option value="Unproved / Utility">Unproved / Utility</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="p-desc">Description</label>
+          <textarea class="textarea" id="p-desc" name="description" required placeholder="What does it do, how does it work, and how can others try it?"></textarea>
+        </div>
+        <div class="field">
+          <label for="p-notes">Proof Boundary Notes (be explicit about what is trusted)</label>
+          <input class="input" id="p-notes" name="proof_notes" placeholder="e.g. Proves decoder round-trip in AnTT; CLI wrapper is unproved." />
+        </div>
+        <div class="field" style="display:flex; align-items:center; gap:8px;">
+          <input id="p-watch" name="also_watch" type="checkbox" value="true" checked />
+          <label for="p-watch" style="margin:0; text-transform:none; letter-spacing:0;">Also add this GitHub repo to the Watched Repos radar</label>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+          <button class="btn btn-primary" type="submit" data-i18n="modal.publish">Publish Listing</button>
+        </div>
+        <div class="form-msg" id="project-form-msg" role="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Digest Preview -->
+  <div class="modal-backdrop" id="digest-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="digest-modal-title">
+      <div class="modal-head">
+        <h3 id="digest-modal-title" data-i18n="modal.digestTitle">Today's Plain-Text Digest</h3>
+        <button class="btn btn-sm" id="close-digest-modal" type="button" data-i18n="modal.close">Close</button>
+      </div>
+      <pre class="digest-pre" id="digest-preview-body">Loading digest...</pre>
+    </div>
+  </div>
+
+  <!-- Modal: Connect via MCP -->
+  <div class="modal-backdrop" id="mcp-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="mcp-modal-title">
+      <div class="modal-head">
+        <h3 id="mcp-modal-title">Connect via MCP</h3>
+        <button class="btn btn-sm" id="close-mcp-modal" type="button">Close</button>
+      </div>
+      <p class="card-desc" style="margin-bottom:14px;">
+        Give Claude, Devin, Cursor, or any MCP client live access to Rattleskin: review queue (with translation), watched repos, projects &amp; proof boundaries, daily digest, and meetups.
+      </p>
+      <div class="field">
+        <label>Remote Streamable HTTP Endpoint</label>
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="mcp-endpoint-url" readonly />
+          <button class="btn btn-sm btn-primary" id="copy-mcp-url" type="button">Copy</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>MCP Client Config (HTTP)</label>
+        <pre class="digest-pre" id="mcp-config-snippet" style="max-height:200px;"></pre>
+      </div>
+      <div class="field">
+        <label>Available Tools (8)</label>
+        <div class="proof-note" style="line-height:1.7;">
+          <code>get_overview</code> · <code>list_review_queue</code> · <code>list_watched_repos</code> · <code>watch_repo</code> · <code>list_projects</code> · <code>add_project</code> · <code>get_daily_digest</code> · <code>get_meetups</code>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap;">
+        <a class="btn btn-sm" href="/mcp" target="_blank" rel="noreferrer">Inspect /mcp Discovery JSON ↗</a>
+        <button class="btn btn-sm" id="copy-mcp-config" type="button">Copy JSON Config</button>
+      </div>
+      <div class="form-msg" id="mcp-copy-msg" role="status"></div>
+    </div>
+  </div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "rattle-skin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rattleskin \u2014 Unofficial Rattle language community hub, repo radar, review queue, and meetups.",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "start": "bun src/server.ts",
+    "digest": "bun src/digest-cli.ts",
+    "mcp": "bun src/mcp-stdio.ts"
+  }
+}

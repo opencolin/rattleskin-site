@@ -1,0 +1,199 @@
+import { db } from "./db";
+
+const GITHUB_API = "https://api.github.com";
+const SYNC_TTL_MS = 10 * 60 * 1000; // 10 minutes per repo
+
+function githubHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "rattleskin-hub/0.1 (+https://rattle.skin)",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  return headers;
+}
+
+function digestBody(raw: string | null | undefined): string {
+  if (!raw) return "";
+  const cleaned = raw
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/```[\s\S]*?```/g, " [code] ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/[*_~`>]/g, "")
+    .replace(/\r?\n+/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  if (cleaned.length <= 220) return cleaned;
+  return cleaned.slice(0, 217).replace(/\s+\S*$/, "") + "…";
+}
+
+export function parseRepoInput(input: string): { owner: string; name: string; fullName: string } | null {
+  const trimmed = input.trim().replace(/\/+$/, "").replace(/\.git$/, "");
+  const urlMatch = trimmed.match(/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/i);
+  if (urlMatch) {
+    const owner = urlMatch[1];
+    const name = urlMatch[2];
+    return { owner, name, fullName: `${owner}/${name}` };
+  }
+  const slugMatch = trimmed.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+  if (slugMatch) {
+    const owner = slugMatch[1];
+    const name = slugMatch[2];
+    return { owner, name, fullName: `${owner}/${name}` };
+  }
+  return null;
+}
+
+export interface SyncResult {
+  repo: string;
+  ok: boolean;
+  itemsSynced: number;
+  rateLimited?: boolean;
+  error?: string;
+}
+
+export async function fetchRepoMetadata(fullName: string) {
+  const res = await fetch(`${GITHUB_API}/repos/${fullName}`, { headers: githubHeaders() });
+  if (res.status === 404) {
+    throw new Error(`Repository "${fullName}" was not found on GitHub.`);
+  }
+  if (res.status === 403) {
+    throw new Error("GitHub API rate limit reached. Set GITHUB_TOKEN or try again shortly.");
+  }
+  if (!res.ok) {
+    throw new Error(`GitHub returned ${res.status} for ${fullName}.`);
+  }
+  return (await res.json()) as {
+    full_name: string;
+    owner: { login: string };
+    name: string;
+    description: string | null;
+    html_url: string;
+    stargazers_count: number;
+    open_issues_count: number;
+    default_branch: string;
+    language: string | null;
+  };
+}
+
+export async function syncRepo(fullName: string, force = false): Promise<SyncResult> {
+  const row = db
+    .query("SELECT full_name, last_synced_at FROM watched_repos WHERE full_name = ?")
+    .get(fullName) as { full_name: string; last_synced_at: string | null } | null;
+
+  if (!row) {
+    return { repo: fullName, ok: false, itemsSynced: 0, error: "Not in watched_repos" };
+  }
+
+  if (!force && row.last_synced_at) {
+    const elapsed = Date.now() - Date.parse(row.last_synced_at);
+    if (!Number.isNaN(elapsed) && elapsed < SYNC_TTL_MS) {
+      return { repo: fullName, ok: true, itemsSynced: 0 };
+    }
+  }
+
+  try {
+    const metaRes = await fetch(`${GITHUB_API}/repos/${fullName}`, { headers: githubHeaders() });
+    if (metaRes.status === 403) {
+      return { repo: fullName, ok: false, itemsSynced: 0, rateLimited: true, error: "GitHub API rate limit reached" };
+    }
+    if (metaRes.ok) {
+      const meta = (await metaRes.json()) as any;
+      db.prepare(`
+        UPDATE watched_repos
+        SET description = COALESCE(NULLIF(?, ''), description), stars = ?, open_issues_count = ?, default_branch = ?, language = ?, html_url = ?
+        WHERE full_name = ?
+      `).run(
+        meta.description || "",
+        meta.stargazers_count ?? 0,
+        meta.open_issues_count ?? 0,
+        meta.default_branch || "main",
+        meta.language || "",
+        meta.html_url || `https://github.com/${fullName}`,
+        fullName
+      );
+    }
+
+    // Fetch open issues & PRs (GitHub's /issues endpoint returns both; PRs include pull_request field)
+    const itemsRes = await fetch(
+      `${GITHUB_API}/repos/${fullName}/issues?state=open&sort=updated&direction=desc&per_page=30`,
+      { headers: githubHeaders() }
+    );
+    if (itemsRes.status === 403) {
+      return { repo: fullName, ok: false, itemsSynced: 0, rateLimited: true, error: "GitHub API rate limit reached" };
+    }
+    if (!itemsRes.ok) {
+      return { repo: fullName, ok: false, itemsSynced: 0, error: `GitHub issues HTTP ${itemsRes.status}` };
+    }
+
+    const items = (await itemsRes.json()) as any[];
+    const upsert = db.prepare(`
+      INSERT INTO github_items
+        (repo_full_name, github_id, number, kind, title, state, author, author_avatar, html_url, comments_count, labels_json, draft, body, summary, created_at, updated_at, synced_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      ON CONFLICT(repo_full_name, number) DO UPDATE SET
+        title = excluded.title,
+        state = excluded.state,
+        comments_count = excluded.comments_count,
+        labels_json = excluded.labels_json,
+        draft = excluded.draft,
+        body = excluded.body,
+        summary = excluded.summary,
+        updated_at = excluded.updated_at,
+        synced_at = datetime('now')
+    `);
+
+    const tx = db.transaction((list: any[]) => {
+      for (const item of list) {
+        const kind = item.pull_request ? "pr" : "issue";
+        const labels = Array.isArray(item.labels)
+          ? item.labels.map((l: any) => (typeof l === "string" ? l : l.name)).filter(Boolean)
+          : [];
+        upsert.run(
+          fullName,
+          item.id,
+          item.number,
+          kind,
+          item.title || "(untitled)",
+          item.state || "open",
+          item.user?.login || "unknown",
+          item.user?.avatar_url || "",
+          item.html_url,
+          item.comments ?? 0,
+          JSON.stringify(labels),
+          item.draft ? 1 : 0,
+          (item.body || "").slice(0, 12000),
+          digestBody(item.body),
+          item.created_at || new Date().toISOString(),
+          item.updated_at || new Date().toISOString()
+        );
+      }
+      db.prepare("UPDATE watched_repos SET last_synced_at = ? WHERE full_name = ?").run(
+        new Date().toISOString(),
+        fullName
+      );
+    });
+
+    tx(items);
+    return { repo: fullName, ok: true, itemsSynced: items.length };
+  } catch (err: any) {
+    return { repo: fullName, ok: false, itemsSynced: 0, error: err?.message || "Sync failed" };
+  }
+}
+
+export async function syncAllRepos(force = false): Promise<SyncResult[]> {
+  const repos = db.query("SELECT full_name FROM watched_repos ORDER BY is_upstream DESC, stars DESC").all() as {
+    full_name: string;
+  }[];
+  const results: SyncResult[] = [];
+  for (const r of repos) {
+    const res = await syncRepo(r.full_name, force);
+    results.push(res);
+    if (res.rateLimited) break;
+  }
+  return results;
+}
