@@ -1,0 +1,69 @@
+.env.example
+  s_75b3f378e71be3::t_ab1aa24e4c0552 1-7
+.gitignore
+  s_75b3f378e71be3::t_4abbe53cdb066e 1-6
+CONTRIBUTING.md
+  s_75b3f378e71be3::t_6b566f4a031211 1-17
+Dockerfile
+  s_75b3f378e71be3::t_28ac359200f1f9 1-9
+LICENSE
+  s_75b3f378e71be3::t_72f87cc651e597 1-201
+README.md
+  s_75b3f378e71be3::t_f3bc2d696731b5 1-54
+docs/creator-outreach.md
+  s_75b3f378e71be3::t_3ae6a6afe36115 1-64
+docs/meetup-01-brief.md
+  s_75b3f378e71be3::t_4e4dd473b743c7 1-102
+package.json
+  s_75b3f378e71be3::t_269bd6a0040f8e 1-12
+public/app.js
+  s_75b3f378e71be3::t_87b809561e079b 1-541
+public/i18n.js
+  s_75b3f378e71be3::t_80379492bb5f8c 1-422
+public/index.html
+  s_75b3f378e71be3::t_24c1d71d4886e0 1-382
+public/styles.css
+  s_75b3f378e71be3::t_5c873b4b046ac7 1-1161
+render.yaml
+  s_75b3f378e71be3::t_ea6ac90db64780 1-21
+src/db.ts
+  s_75b3f378e71be3::t_0678e4608c672f 1-210
+src/github.ts
+  s_75b3f378e71be3::t_01487fc791d2bf 1-199
+src/mcp-stdio.ts
+  s_75b3f378e71be3::t_0de0c1721ca98c 1-26
+src/mcp.ts
+  s_75b3f378e71be3::t_c80845bbed3eaf 1-330
+src/server.ts
+  s_75b3f378e71be3::t_dff9538ba1e78c 1-382
+src/translate.ts
+  s_75b3f378e71be3::t_344a9fc28cd203 1-100
+src/digest-cli.ts
+  s_8079127cae85c6::t_c73fbfae997001 1-14
+src/digest.ts
+  s_8079127cae85c6::t_365f4c48bca500 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "218e57e3e245f018566576db3daefb2ceeec9acc",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    },
+    "s_8079127cae85c6": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_8079127cae85c6",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
