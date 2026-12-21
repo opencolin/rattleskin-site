@@ -21,7 +21,7 @@ const MEETUPS = [
       "17:00 — Doors, pizza & sandboxes",
       "17:30 — Welcome & Rattle 101 Kickoff with Colin Lowenberg",
       "17:45 — Luke Curley: Rind, klaw & rust2",
-      "18:00 — Ari Lerner: Verification at the byte level and inside the kernel",
+      "18:00 — Ari Lerner (tinymachines / mvm): Live microVM demo + Q&A — boot from a signed kernel bundle, verify the audit log, flip one byte, and inspect the signed refusal receipt",
       "18:15 — Sean Smith: Formal verification for the AI code review bottleneck, followed by community demos & Q&A",
       "18:45 — Live 60-minute Proof Jam",
       "19:45 — Proof Jam Show & Tell + Wrap-Up",
