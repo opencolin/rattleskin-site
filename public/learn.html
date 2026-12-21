@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn Rattle 101 — Rattleskin</title>
+  <meta name="description" content="5-minute quickstart and 6-module Rattle 101 course: contracts, AnTT proof goals, ghost invariants, Models, and hands-on exercises." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/learn.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Rattleskin home">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 2L19 7L12 12L5 7L12 2Z" />
+          <path d="M12 8L19 13L12 18L5 13L12 8Z" />
+          <path d="M12 14L17 18L12 22L7 18L12 14Z" />
+        </svg>
+        <span>rattleskin<span class="brand-tld"> / rattle.skin</span></span>
+      </a>
+      <div class="header-right">
+        <nav class="nav" aria-label="Primary">
+          <a href="/#meetups">Meetings</a>
+          <a href="/#queue">Reviews</a>
+          <a href="/#repos">Repos</a>
+          <a href="/#projects">Projects</a>
+          <a href="/contributors">Contributors</a>
+          <a href="/learn" aria-current="page" style="color:var(--accent)">Learn</a>
+          <a href="/#digest">Digests</a>
+          <a class="nav-rss" href="/feed.xml">RSS</a>
+        </nav>
+        <button class="shed-btn" id="shed-theme-btn" type="button" aria-label="Toggle parchment theme" aria-pressed="false">Shed</button>
+        <div id="auth-controls" class="auth-controls">
+          <a class="btn btn-sm" id="openluma-signin-link" href="https://events.rattle.skin/sign-in?callbackUrl=https%3A%2F%2Frattle.skin%2Flearn">Login</a>
+        </div>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="/#meetups">Meetings</a>
+      <a href="/#queue">Reviews</a>
+      <a href="/#repos">Repos</a>
+      <a href="/#projects">Projects</a>
+      <a href="/contributors">Contributors</a>
+      <a href="/learn" aria-current="page" style="color:var(--accent)">Learn</a>
+      <a href="/#digest">Digests</a>
+      <div class="mobile-nav-pills">
+        <a class="nav-rss" href="/feed.xml">RSS</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="learn-intro">
+      <div class="wrap">
+        <div class="eyebrow">◈ Rattle &amp; AnTT / Course</div>
+        <h1>Rattle 101: Quickstart &amp; Verification</h1>
+        <p class="hero-lead">Go from zero to writing machine-checked contracts, AnTT proofs, and zero-cost <code>ghost</code> invariants — grounded directly in <code>anthropics/rattle</code>.</p>
+        <nav class="learn-jumps" aria-label="Course sections">
+          <a href="#quickstart">00 Quickstart</a>
+          <a href="#m1">01 Mental Model</a>
+          <a href="#m2">02 Dialects &amp; Operators</a>
+          <a href="#m3">03 Contracts</a>
+          <a href="#m4">04 AnTT Proofs</a>
+          <a href="#m5">05 Ghost &amp; Models</a>
+          <a href="#m6">06 Loops &amp; Workflow</a>
+          <a href="#exercises">07 Exercises</a>
+        </nav>
+        <div class="learn-progress-bar">
+          <span id="learn-progress-label">0 / 7 lessons completed</span>
+          <div class="learn-progress-track" aria-hidden="true">
+            <div class="learn-progress-fill" id="learn-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <!-- 00 QUICKSTART -->
+      <section class="learn-section" id="quickstart">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">00 / 5-Minute Setup</div>
+            <h2>Quickstart (macOS Apple Silicon &amp; Linux/Docker)</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="quickstart" /> Done</label>
+        </div>
+        <p>Upstream <code>anthropics/rattle</code> officially targets x86-64 Linux with Bazel. On Apple Silicon Macs, install <code>rattle-mac</code> for ~1-second local runs, or use <code>rattle-docker</code> / Linux Bazel for full x86-64 AnTT verification.</p>
+
+        <div class="learn-code-wrap">
+          <div class="learn-code-head"><span>macOS Apple Silicon (Homebrew)</span><button class="learn-copy-btn" type="button">Copy</button></div>
+          <pre><code>brew install saadfikri/tap/rattle-mac
+rattle-mac doctor</code></pre>
+        </div>
+
+        <div class="learn-code-wrap">
+          <div class="learn-code-head"><span>hello.rt</span><button class="learn-copy-btn" type="button">Copy</button></div>
+          <pre><code>fn main() -&gt; u8 {
+    println!("hello from rattle");
+    0
+}</code></pre>
+        </div>
+
+        <div class="learn-code-wrap">
+          <div class="learn-code-head"><span>Run locally or verify with Bazel</span><button class="learn-copy-btn" type="button">Copy</button></div>
+          <pre><code># Apple Silicon (~1s compile + run)
+rattle-mac run hello.rt
+
+# x86-64 Linux / Bazel (full verification — build fails if any proof fails)
+bazel build //my_crate:app
+bazel run //my_crate:app.dev -- --only my_fn   # incremental single-function check
+rattle build --unproved --watch               # fast iteration (no safety guarantees)</code></pre>
+        </div>
+      </section>
+
+      <!-- 01 MENTAL MODEL -->
+      <section class="learn-section" id="m1">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">01 / Mental Model</div>
+            <h2>Rust Ownership + AnTT Proof Obligations</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="m1" /> Done</label>
+        </div>
+        <p>Rattle feels like Rust — single ownership, <code>&amp;</code> / <code>&amp;mut</code> borrows, structs, enums, generics, traits, closures, and <code>async</code>.</p>
+        <div class="learn-callout">
+          <strong>Core rule:</strong> Wherever Rust inserts a runtime check (overflow, bounds check, division by zero) — or can’t show functional correctness — Rattle generates a compile-time proof goal checked by <strong>AnTT</strong>. Proofs and contracts are erased completely at compile time.
+        </div>
+        <h3>Anatomy of a Verified Crate</h3>
+        <table class="learn-table">
+          <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+          <tbody>
+            <tr><td><code>src/</code></td><td>Rattle code and contracts in <code>.rt</code> files (or unproved Rust-dialect <code>.rs</code> files)</td></tr>
+            <tr><td><code>specs/</code></td><td>Mathematical definitions used inside contracts, written in AnTT (<code>.antt</code>)</td></tr>
+            <tr><td><code>proofs/</code></td><td>AnTT proofs discharging the compiler’s generated goals</td></tr>
+            <tr><td><code>lemmas/</code></td><td>Reusable AnTT proofs that other crates can import</td></tr>
+            <tr><td><code>BUILD.bazel</code></td><td><code>rattle_library</code> / <code>rattle_binary</code> rule and any explicitly allowed axioms</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 02 DIALECTS -->
+      <section class="learn-section" id="m2">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">02 / Dialects &amp; Operators</div>
+            <h2>Two Dialects &amp; Operator Proof Obligations</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="m2" /> Done</label>
+        </div>
+        <ul>
+          <li><strong>Rust dialect</strong> (<code>#![dialect(Rust)]</code> or <code>.rs</code>): overflows and out-of-bounds indices panic, floats can be <code>NaN</code>, and functions default to <code>#[unconfined]</code> (IO allowed). Memory safety is still proved automatically.</li>
+          <li><strong>Plain Rattle</strong> (<code>.rt</code>): no hidden runtime checks — every risky operator produces a proof obligation:</li>
+        </ul>
+        <table class="learn-table">
+          <thead><tr><th>You write</th><th>You prove</th></tr></thead>
+          <tbody>
+            <tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>No integer overflow (use <code>wrapping_add</code> if wrapping is intended)</td></tr>
+            <tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b != 0</code> and quotient does not overflow</td></tr>
+            <tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> is non-negative and less than the bit width of <code>a</code></td></tr>
+            <tr><td><code>a[i]</code></td><td><code>i</code> is in bounds</td></tr>
+            <tr><td><code>&amp;a[i..j]</code></td><td>Range is in bounds (and on UTF-8 char boundaries for <code>str</code>)</td></tr>
+            <tr><td><code>n as u8</code></td><td>Value fits in target type</td></tr>
+            <tr><td><code>f32</code> / <code>f64</code> math</td><td>Result is not <code>NaN</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 03 CONTRACTS -->
+      <section class="learn-section" id="m3">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">03 / Specifications &amp; Contracts</div>
+            <h2>Writing <code>requires</code>, <code>ensures</code>, and Effect Attributes</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="m3" /> Done</label>
+        </div>
+        <p>Contract clauses contain AnTT propositions over mathematical values: <code>u8</code> is a natural number (<code>ℕ</code>), signed integers are <code>ℤ</code>, and <code>Vec&lt;T&gt;</code> is a list. Use <code>≡</code> (equality), <code>×</code> (and), <code>⊎</code> (or), and <code>→</code> (implies).</p>
+
+        <div class="learn-code-wrap">
+          <div class="learn-code-head"><span>specs/Lib.antt</span><button class="learn-copy-btn" type="button">Copy</button></div>
+          <pre><code>from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x</code></pre>
+        </div>
+
+        <div class="learn-code-wrap">
+          <div class="learn-code-head"><span>src/lib.rt</span><button class="learn-copy-btn" type="button">Copy</button></div>
+          <pre><code>#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}
+
+// Borrowing in contracts: .now for &amp;T, .old and .new for &amp;mut T
+pub fn push(&amp;mut self, value: T)
+    ensures { self.new ≡ self.old ++ [ value ] }</code></pre>
+        </div>
+
+        <table class="learn-table">
+          <thead><tr><th>Attribute / Clause</th><th>Guarantee</th></tr></thead>
+          <tbody>
+            <tr><td><code>requires { P }</code></td><td>Caller must prove <code>P</code> at compile time (never checked at runtime)</td></tr>
+            <tr><td><code>ensures { Q }</code></td><td><code>Q</code> holds if the function returns (return value is named <code>result</code>)</td></tr>
+            <tr><td><code>#[never_panics]</code></td><td>Function cannot panic</td></tr>
+            <tr><td><code>#[total]</code></td><td>Cannot panic and always terminates (no blocking IO)</td></tr>
+            <tr><td><code>#[unconfined]</code></td><td>May perform IO (e.g. <code>println!</code>) or exit</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 04 PROOFS -->
+      <section class="learn-section" id="m4">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">04 / Proof Assistant</div>
+            <h2>Discharging Goals in AnTT</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="m4" /> Done</label>
+        </div>
+        <p>For each verified function, the compiler generates a record type <code>needs.&lt;fn&gt;-needs</code> with one field per open goal. Proving a function is filling in that record.</p>
+
+        <div class="learn-code-wrap">
+          <div class="learn-code-head"><span>proofs/Lib.antt</span><button class="learn-copy-btn" type="button">Copy</button></div>
+          <pre><code>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.a.crate.needs as needs
+from std.Logic use inl, inr
+
+-- Optional: auto-discharge routine goals across the crate
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub max {𝓁} : needs.max-needs {𝓁}
+max = record {
+    returns = λ known. elim known.if-x-y.branch [
+        inl way ↦ grind_qf
+      | inr way ↦ grind_qf
+    ]
+}</code></pre>
+        </div>
+
+        <p><strong>Three fast habits:</strong> drop a hole <code>?</code> anywhere in AnTT to see the exact goal and context in <code>known</code>; use <code>grind_qf</code> for arithmetic/equality; and use <code>prove! { ... };</code> inside Rattle functions to checkpoint a shared fact once for later goals.</p>
+      </section>
+
+      <!-- 05 GHOST & MODELS -->
+      <section class="learn-section" id="m5">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">05 / Types as Proofs</div>
+            <h2><code>ghost</code> Invariants &amp; Mathematical <code>Model</code>s</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="m5" /> Done</label>
+        </div>
+        <p>Attach a <code>ghost</code> field to a struct so every value of that type carries a machine-checked invariant with zero runtime footprint, and implement <code>Model</code> so contracts reason over a clean mathematical value.</p>
+
+        <div class="learn-code-wrap">
+          <div class="learn-code-head"><span>src/even.rt</span><button class="learn-copy-btn" type="button">Copy</button></div>
+          <pre><code>use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn new() -&gt; Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 06 LOOPS & WORKFLOW -->
+      <section class="learn-section" id="m6">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">06 / Production Workflow</div>
+            <h2>Loops, Axioms &amp; Agentic Verification</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="m6" /> Done</label>
+        </div>
+        <ul>
+          <li><strong>Loops &amp; Termination:</strong> Loops use an invariant (holds every iteration) and, for <code>#[total]</code>, a decreasing measure — placed in <code>proofs/Invariants.antt</code>.</li>
+          <li><strong>Axioms:</strong> Disabled by default. Classical axioms like <code>Prim.Axiom.lem</code> must be listed explicitly in <code>BUILD.bazel</code> and propagate visibly to every dependent crate.</li>
+          <li><strong>Agentic Proof Loop:</strong> Write the <code>specs/</code> and function contracts yourself, let an agent iterate on code + AnTT proofs (via <code>antt-mcp</code> or <code>proofloop</code>), and accept only when AnTT checks with zero unexpected axioms.</li>
+        </ul>
+      </section>
+
+      <!-- 07 EXERCISES -->
+      <section class="learn-section" id="exercises">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">07 / Hands-On Practice</div>
+            <h2>Four Starter Exercises</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="exercises" /> Done</label>
+        </div>
+
+        <div class="learn-grid-2">
+          <article class="learn-card">
+            <h4>01. Safe Midpoint (<code>#[total]</code>)</h4>
+            <p>Write <code>midpoint(a: u8, b: u8) -&gt; u8</code> without overflowing <code>u8</code>. Naive <code>(a + b) / 2</code> fails verification when <code>a + b ≥ 256</code>.</p>
+            <details>
+              <summary>Show solution</summary>
+              <pre><code>#[total]
+pub fn midpoint(a: u8, b: u8) -&gt; u8
+    requires { a ≤ b }
+    ensures  { a ≤ result × result ≤ b }
+{
+    a + (b - a) / 2
+}</code></pre>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>02. Non-Empty Slice (Zero Bounds Checks)</h4>
+            <p>Write <code>first(xs: &amp;[u8]) -&gt; u8</code> requiring a non-empty slice so <code>xs[0]</code> proves in-bounds at compile time.</p>
+            <details>
+              <summary>Show solution</summary>
+              <pre><code>#[total]
+pub fn first(xs: &amp;[u8]) -&gt; u8
+    requires { xs.now.length &gt; 0 }
+{
+    xs[0]
+}</code></pre>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>03. Bounded <code>Percent</code> (<code>ghost</code> + <code>Model</code>)</h4>
+            <p>Define <code>struct Percent { v: u8, ghost valid: { v ≤ 100 } }</code> with <code>Model</code>, <code>new</code>, and <code>complement(&amp;self)</code> ensuring <code>result ≡ 100 - self.now</code>.</p>
+            <details>
+              <summary>Show solution</summary>
+              <pre><code>pub struct Percent {
+    v: u8,
+    ghost valid: { v ≤ 100 },
+}
+impl Model for Percent {
+    ghost Value = { ℕ };
+    ghost Percent = { λ v. v };
+}</code></pre>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>04. Read Upstream Examples</h4>
+            <p>Audit two small, real verified crates in <code>anthropics/rattle</code>: <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples/rounding" target="_blank" rel="noreferrer"><code>examples/rounding</code> ↗</a> and <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples/chunks" target="_blank" rel="noreferrer"><code>examples/chunks</code> ↗</a>.</p>
+            <p>Check <code>BUILD.bazel</code> for axioms, read <code>specs/</code> before <code>proofs/</code>, and join <a href="https://github.com/opencolin/rattleskin-site/discussions" target="_blank" rel="noreferrer">Community Discussions ↗</a> with questions.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function initLearnPage() {
+      const html = document.documentElement;
+      const shedBtn = document.getElementById("shed-theme-btn");
+      const savedTheme = localStorage.getItem("rattleskin-theme");
+      if (savedTheme === "parchment") {
+        html.setAttribute("data-theme", "parchment");
+        if (shedBtn) shedBtn.setAttribute("aria-pressed", "true");
+      }
+      if (shedBtn) {
+        shedBtn.addEventListener("click", () => {
+          const isParchment = html.getAttribute("data-theme") === "parchment";
+          if (isParchment) {
+            html.removeAttribute("data-theme");
+            localStorage.setItem("rattleskin-theme", "obsidian");
+            shedBtn.setAttribute("aria-pressed", "false");
+          } else {
+            html.setAttribute("data-theme", "parchment");
+            localStorage.setItem("rattleskin-theme", "parchment");
+            shedBtn.setAttribute("aria-pressed", "true");
+          }
+        });
+      }
+
+      const menuBtn = document.getElementById("mobile-menu-btn");
+      const drawer = document.getElementById("mobile-nav-drawer");
+      if (menuBtn && drawer) {
+        const close = () => { drawer.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); };
+        menuBtn.addEventListener("click", () => {
+          const next = drawer.hidden;
+          drawer.hidden = !next;
+          menuBtn.setAttribute("aria-expanded", String(next));
+        });
+        drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+        window.addEventListener("resize", () => { if (window.innerWidth > 900) close(); });
+      }
+
+      document.querySelectorAll(".learn-copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.closest(".learn-code-wrap")?.querySelector("pre")?.textContent || "";
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+          } catch {}
+        });
+      });
+
+      const STORAGE_KEY = "rattleskin-learn-progress-v1";
+      let done = {};
+      try { done = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+      const checks = Array.from(document.querySelectorAll('input[data-lesson]'));
+      const label = document.getElementById("learn-progress-label");
+      const fill = document.getElementById("learn-progress-fill");
+      const sync = () => {
+        const count = checks.filter((c) => c.checked).length;
+        if (label) label.textContent = `${count} / ${checks.length} lessons completed`;
+        if (fill) fill.style.width = `${Math.round((count / Math.max(checks.length, 1)) * 100)}%`;
+      };
+      checks.forEach((c) => {
+        c.checked = Boolean(done[c.dataset.lesson]);
+        c.addEventListener("change", () => {
+          done[c.dataset.lesson] = c.checked;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(done));
+          sync();
+        });
+      });
+      sync();
+    })();
+  </script>
+</body>
+</html>

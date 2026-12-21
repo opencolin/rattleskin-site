@@ -486,6 +486,7 @@ const server = Bun.serve({
     // --- Static files ---
     const relPath = pathname === "/" ? "index.html"
       : pathname === "/contributors" || pathname === "/contributors/" ? "contributors.html"
+      : pathname === "/learn" || pathname === "/learn/" ? "learn.html"
         : pathname.replace(/^\/+/, "");
     const safePath = normalize(join(PUBLIC_DIR, relPath));
     if (!safePath.startsWith(PUBLIC_DIR) || !existsSync(safePath)) {
