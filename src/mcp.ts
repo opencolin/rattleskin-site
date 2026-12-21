@@ -13,15 +13,18 @@ const MEETUPS = [
   {
     id: "rattle-rd-01",
     title: "Rattle Research & Development Meeting",
-    date: "2027-01-21T18:00:00-08:00",
+    date: "2026-12-21T17:00:00-08:00",
     location: "San Francisco, CA + Livestream",
     capacity: 80,
     rsvp_url: `${(process.env.OPENLUMA_URL || "http://localhost:3488").replace(/\/+$/, "")}/e/rattle-rd-01`,
     agenda: [
-      "18:00 — Doors, pizza, and pre-bootstrapped Rattle cloud sandboxes",
-      "18:30 — Architecture walkthrough: Rattle MIR -> AnTT -> x86-model",
-      "19:15 — Lightning talks: proofloop, parser spec bugs, and OSS ports",
-      "19:45 — Live 60-minute Proof Jam: verify a tiny parser or SIMD kernel",
+      "17:00 — Doors, pizza & sandboxes",
+      "17:30 — Welcome & Rattle 101 Kickoff with Colin Lowenberg",
+      "17:45 — Luke Curley: Rind, klaw & rust2",
+      "18:00 — Ari Lerner: Verification at the byte level and inside the kernel",
+      "18:15 — Sean Smith: Formal verification for the AI code review bottleneck, followed by community demos & Q&A",
+      "18:45 — Live 60-minute Proof Jam",
+      "19:45 — Proof Jam Show & Tell + Wrap-Up",
     ],
   },
 ];
