@@ -652,3 +652,17 @@ if (_origRenderProjects) {
     return out;
   };
 }
+
+// Live Luma attendee counts (approved & pending) on featured meeting card
+(async function loadMeetupStats() {
+  const elApp = document.getElementById("meetup-approved");
+  const elPend = document.getElementById("meetup-pending");
+  if (!elApp || !elPend) return;
+  try {
+    const res = await fetch("/api/meetup/stats");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (typeof data.approved === "number") elApp.textContent = data.approved.toLocaleString();
+    if (typeof data.pending === "number") elPend.textContent = data.pending.toLocaleString();
+  } catch {}
+})();

@@ -27,6 +27,62 @@ const VALID_BOUNDARIES = new Set([
   "Unproved / Utility",
 ]);
 
+
+const LUMA_EVENT_ID = process.env.LUMA_EVENT_ID || "evt-pmrS0IEEuiHgV53";
+const LUMA_EVENT_URL = process.env.LUMA_EVENT_URL || "https://luma.com/xunrubmk";
+let meetupStatsCache: { approved: number; pending: number; source: string; fetchedAt: number } | null = null;
+
+async function fetchMeetupStats() {
+  const now = Date.now();
+  if (meetupStatsCache && now - meetupStatsCache.fetchedAt < 60_000) {
+    return meetupStatsCache;
+  }
+
+  const lumaKey = process.env.LUMA_API_KEY;
+  if (lumaKey) {
+    try {
+      let approved = 0;
+      let pending = 0;
+      let cursor: string | null = null;
+      for (let page = 0; page < 10; page++) {
+        const u = new URL("https://public-api.luma.com/v1/event/get-guests");
+        u.searchParams.set("event_api_id", LUMA_EVENT_ID);
+        if (cursor) u.searchParams.set("pagination_cursor", cursor);
+        const res = await fetch(u.toString(), { headers: { "x-luma-api-key": lumaKey } });
+        if (!res.ok) break;
+        const data = (await res.json()) as any;
+        for (const entry of data.entries || []) {
+          const st = entry?.guest?.approval_status;
+          if (st === "approved") approved++;
+          else if (st === "pending_approval") pending++;
+        }
+        if (!data.has_more || !data.next_cursor) break;
+        cursor = data.next_cursor;
+      }
+      meetupStatsCache = { approved, pending, source: "luma-api", fetchedAt: now };
+      return meetupStatsCache;
+    } catch {}
+  }
+
+  let approved = Number(process.env.MEETUP_APPROVED_COUNT ?? 0);
+  try {
+    const res = await fetch(LUMA_EVENT_URL, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (res.ok) {
+      const html = await res.text();
+      const m = html.match(/"guest_count"\s*:\s*(\d+)/);
+      if (m) approved = Number(m[1]);
+    }
+  } catch {}
+
+  const baselineTotal = Number(process.env.MEETUP_PENDING_BASELINE ?? 71);
+  const pending = process.env.MEETUP_PENDING_COUNT
+    ? Number(process.env.MEETUP_PENDING_COUNT)
+    : Math.max(0, baselineTotal - approved);
+
+  meetupStatsCache = { approved, pending, source: "luma-public", fetchedAt: now };
+  return meetupStatsCache;
+}
+
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -133,6 +189,12 @@ const server = Bun.serve({
     // --- API: Runtime Public Config ---
     if (req.method === "GET" && pathname === "/api/config") {
       return json({ openlumaUrl: OPENLUMA_URL });
+    }
+
+    // --- API: Meetup Luma Attendee Counts ---
+    if (req.method === "GET" && pathname === "/api/meetup/stats") {
+      const stats = await fetchMeetupStats();
+      return json(stats);
     }
 
     // --- API: Overview ---

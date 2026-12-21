@@ -134,6 +134,18 @@ export function seedIfEmpty() {
       "community",
       0
     );
+    insertRepo.run(
+      "gersh/hognose",
+      "gersh",
+      "hognose",
+      "A formally verified web browser written in Rattle (text-mode & graphical VNC).",
+      "https://github.com/gersh/hognose",
+      0,
+      0,
+      "Rattle",
+      "community",
+      0
+    );
   }
 
   const projectCount = db.query("SELECT COUNT(*) as c FROM projects").get() as { c: number };
@@ -153,6 +165,18 @@ export function seedIfEmpty() {
       "AnTT Kernel Checked",
       "Checks AnTT proofs directly; does not yet invoke the full Rattle x86 backend.",
       "vpetreski",
+      1
+    );
+    insertProject.run(
+      "hognose",
+      "A formally verified web browser written in Rattle (text-mode & graphical VNC)",
+      "Web browser in Rattle with machine-checked crash-freedom proofs across HTML, CSS, layout, URLs (IDN), HTTP, and character decoding — ruling out out-of-bounds access, overflow, and panics on every input, plus termination proofs on most crates.",
+      "https://github.com/gersh/hognose",
+      "",
+      "Verified Systems",
+      "AnTT Kernel Checked",
+      "Each crate touching untrusted network bytes fails build unless proofs check (no OOB, overflow, or panics; loop termination proved for most crates).",
+      "gersh",
       1
     );
     insertProject.run(
