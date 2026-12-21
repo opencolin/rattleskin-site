@@ -479,7 +479,7 @@ function renderAuthControls() {
     const pAuthor = document.getElementById("p-author");
     if (pAuthor && !pAuthor.value && currentUser.name) pAuthor.value = currentUser.name;
   } else {
-    box.innerHTML = `<a class="btn btn-sm" href="${esc(getOpenlumaSignInUrl())}">Sign In</a>`;
+    box.innerHTML = `<a class="btn btn-sm" href="${esc(getOpenlumaSignInUrl())}">Login</a>`;
   }
 }
 

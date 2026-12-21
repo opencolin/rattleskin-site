@@ -1,10 +1,10 @@
 window.RATTLESKIN_I18N = {
   en: {
-    "nav.queue": "Review Queue",
-    "nav.repos": "Watched Repos",
+    "nav.queue": "Reviews",
+    "nav.repos": "Repos",
     "nav.projects": "Projects",
-    "nav.digest": "Daily Digest",
-    "nav.meetups": "Meetups",
+    "nav.digest": "Digests",
+    "nav.meetups": "Meetings",
     "hero.eyebrow": "Unofficial Rattle & AnTT Community Hub",
     "hero.title": "A single byte is deadly.<br /><em>Prove yours with Rattle.</em>",
     "hero.lead": "Community hub for Rattle & AnTT repos, PR reviews, verified projects, and builder meetings.",
@@ -271,7 +271,7 @@ window.RATTLESKIN_I18N = {
     "nav.repos": "Repositórios",
     "nav.projects": "Projetos",
     "nav.digest": "Resumo Diário",
-    "nav.meetups": "Meetups",
+    "nav.meetups": "Meetings",
     "hero.eyebrow": "Hub Comunitário Não Oficial de Rattle & AnTT",
     "hero.title": "Um único byte é letal.<br /><em>Prove o seu com Rattle.</em>",
     "hero.lead": "Hub comunitário para repos Rattle & AnTT, revisões de PR, projetos verificados e encontros.",
