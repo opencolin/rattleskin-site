@@ -358,25 +358,39 @@ const server = Bun.serve({
     if (req.method === "GET" && pathname === "/api/digest/preview") {
       const digest = buildDailyDigest();
       const today = new Date().toISOString().slice(0, 10);
+      const subject = `Rattleskin Daily Digest — ${digest.dateLabel}`;
+      const text = digest.textSummary;
+      const stats = {
+        repos: digest.repoCount,
+        openPrs: digest.recentPrs.length,
+        openIssues: digest.recentIssues.length,
+      };
       db.prepare(`
         INSERT OR REPLACE INTO digest_history (digest_date, subject, summary_text, open_prs, open_issues, repos_count, created_at)
         VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
-      `).run(today, digest.subject, digest.text, digest.stats.openPrs, digest.stats.openIssues, digest.stats.repos);
-      return json(digest);
+      `).run(today, subject, text, stats.openPrs, stats.openIssues, stats.repos);
+      return json({ ...digest, subject, text, stats });
     }
 
     // --- API: Daily Digest History ---
     if (req.method === "GET" && pathname === "/api/digest/history") {
       const digest = buildDailyDigest();
       const today = new Date().toISOString().slice(0, 10);
+      const subject = `Rattleskin Daily Digest — ${digest.dateLabel}`;
+      const text = digest.textSummary;
+      const stats = {
+        repos: digest.repoCount,
+        openPrs: digest.recentPrs.length,
+        openIssues: digest.recentIssues.length,
+      };
       db.prepare(`
         INSERT OR REPLACE INTO digest_history (digest_date, subject, summary_text, open_prs, open_issues, repos_count, created_at)
         VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
-      `).run(today, digest.subject, digest.text, digest.stats.openPrs, digest.stats.openIssues, digest.stats.repos);
+      `).run(today, subject, text, stats.openPrs, stats.openIssues, stats.repos);
       const history = db
         .query("SELECT digest_date, subject, summary_text, open_prs, open_issues, repos_count, created_at FROM digest_history ORDER BY digest_date DESC LIMIT 30")
         .all();
-      return json({ today: digest, history });
+      return json({ today: { subject, text, stats }, history });
     }
 
     // --- API: Translate Issue/PR Titles ---

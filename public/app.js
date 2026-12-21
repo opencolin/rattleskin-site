@@ -600,3 +600,55 @@ if (state.kind !== "all") {
     });
   }
 })();
+
+// Auto-translate Watched Repos & Projects cards when language changes or non-English text is present
+async function translateOverviewTexts() {
+  const lang = window.RattleI18n?.getLang?.() || "en";
+  const nodes = Array.from(
+    document.querySelectorAll("#repos-grid .repo-desc, #projects-grid .project-tagline, #projects-grid .project-desc")
+  );
+  if (!nodes.length) return;
+  const originals = nodes.map((el) => {
+    if (!el.dataset.origText) el.dataset.origText = el.textContent || "";
+    return el.dataset.origText;
+  });
+  const toTranslate = originals.filter((t) =>
+    t.trim() && (lang !== "en" || /[^\x00-\x7F]/.test(t))
+  );
+  if (!toTranslate.length) {
+    nodes.forEach((el, i) => { el.textContent = originals[i]; });
+    return;
+  }
+  try {
+    const res = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts: toTranslate, target: lang }),
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const map = new Map();
+    toTranslate.forEach((src, i) => map.set(src, data.translations?.[i] || src));
+    nodes.forEach((el, i) => {
+      el.textContent = map.get(originals[i]) || originals[i];
+    });
+  } catch {}
+}
+
+window.addEventListener("rattle:lang-change", () => { translateOverviewTexts(); });
+const _origRenderRepos = typeof renderRepos === "function" ? renderRepos : null;
+if (_origRenderRepos) {
+  renderRepos = function (...args) {
+    const out = _origRenderRepos.apply(this, args);
+    translateOverviewTexts();
+    return out;
+  };
+}
+const _origRenderProjects = typeof renderProjects === "function" ? renderProjects : null;
+if (_origRenderProjects) {
+  renderProjects = function (...args) {
+    const out = _origRenderProjects.apply(this, args);
+    translateOverviewTexts();
+    return out;
+  };
+}
