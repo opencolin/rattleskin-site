@@ -518,6 +518,132 @@ const INVITED_COMMUNITY_PROJECTS: Array<{
   },
 ];
 
+const AUTHOR_WORD_PROJECTS: Array<{
+  repo: string;
+  tagline: string;
+  description: string;
+}> = [
+  {
+    repo: "vpetreski/proofloop",
+    tagline: "Claude writes the code and the proof. A proof kernel (AnTT) decides. You only read the spec.",
+    description: "Autonomous LLM-to-AnTT verification loop with receipt gating — Claude writes the code and the proof, AnTT decides, and you only read the spec.",
+  },
+  {
+    repo: "gersh/hognose",
+    tagline: "A web browser in Rattle where every part that reads untrusted bytes comes with a machine-checked proof",
+    description: "Building a web browser in Rattle (text-mode & graphical VNC) where every part that reads untrusted bytes — HTML, CSS, layout, URLs, HTTP, and character decoding — comes with a machine-checked proof of crash-freedom.",
+  },
+  {
+    repo: "punnerud/rattle",
+    tagline: "Rattle ported to native arm64 macOS (Apple Silicon), work in progress",
+    description: "The macOS port of Anthropic's Rattle for Apple Silicon (M1 and newer). Fork of anthropics/rattle.",
+  },
+  {
+    repo: "saadfikri/rattle-mac",
+    tagline: "Run Anthropic's Rattle on macOS Apple Silicon. Native ARM64. Pre-compiled stdlib. 1-second builds.",
+    description: "Run Anthropic's Rattle on macOS Apple Silicon with native ARM64 binaries, a pre-compiled stdlib, and 1-second builds.",
+  },
+  {
+    repo: "bordumb/rattle-kit",
+    tagline: "Assurance, differential testing, and attested runtime boundary tooling for anthropics/rattle",
+    description: "Assurance toolkit for anthropics/rattle: automated TCB/axiom auditing, x86-run differential fuzzing, and a verified-core + attested-boundary demo.",
+  },
+  {
+    repo: "junxzm1990/rattle-smith",
+    tagline: "A random program generator for Rattle, in the tradition of Csmith. Seed in, program out, compiler under suspicion.",
+    description: "A Csmith-style random program generator and differential test harness for Rattle — seed in, program out, compiler under suspicion.",
+  },
+  {
+    repo: "hvckfy/Rattle-Fang",
+    tagline: "Rattle web framework inspired by Gin",
+    description: "Gin-inspired web framework written in Rattle with routing and documentation website.",
+  },
+  {
+    repo: "ChinmayBhattt/rattle-guide",
+    tagline: "A simple, beginner-friendly step-by-step guide, documentation, diagrams, and starter template for Rattle & AnTT",
+    description: "A simple, beginner-friendly step-by-step guide, documentation, diagrams, and starter template to learn Anthropic's Rattle programming language and AnTT proof assistant.",
+  },
+  {
+    repo: "punnerud/mpedb-rattle",
+    tagline: "Proved kernels for mpedb, written in Rattle and linked into mpedb's Rust build on Apple Silicon",
+    description: "Proved kernels for mpedb, written in Rattle and linked into mpedb's Rust build on Apple Silicon (M1 and newer).",
+  },
+  {
+    repo: "burkestar/rattle-docker",
+    tagline: "A Docker image with a prebuilt Rattle compiler, and rattlec to compile Rattle programs through it",
+    description: "A Docker image with a prebuilt Rattle compiler, and rattlec, a command that compiles Rattle programs on your machine through it.",
+  },
+  {
+    repo: "saadfikri/rattle-fmt",
+    tagline: "Code formatter for the Rattle programming language — zero dependencies, idempotent, CI-ready",
+    description: "Code formatter for the Rattle programming language. Zero dependencies, Python 3 only, idempotent, and CI-ready.",
+  },
+  {
+    repo: "saadfikri/rattle-vscode",
+    tagline: "Rattle language support for VS Code — syntax highlighting, diagnostics, snippets, build & run on macOS",
+    description: "Rattle language support for macOS Apple Silicon: syntax highlighting, diagnostics, snippets, and build & run integration with rattle-mac.",
+  },
+  {
+    repo: "saadfikri/rattle-proof-coverage",
+    tagline: "Proof coverage badges for Rattle projects — scan contracts, verify proofs, generate shields.io badges",
+    description: "Scan your .rt files, count functions with verified contracts, verify proofs, and generate shields.io proof coverage badges.",
+  },
+  {
+    repo: "saromanov/rattle-matmul",
+    tagline: "Proved i32 matrix multiplication in Rattle with AnTT loop invariants, AVX2 disassembly and benchmarks",
+    description: "Fixed 256×256 i-k-j i32 matrix multiplication in Rattle with AnTT loop invariants, AVX2 disassembly, and benchmarks.",
+  },
+  {
+    repo: "saromanov/ratwc",
+    tagline: "Count lines, words, UTF-8 characters and bytes in Rattle, with a 64-lane SIMD comparison proved in AnTT",
+    description: "High-performance wc implementation in Rattle with SIMD acceleration, parallel file processing, and a 64-lane SIMD matching kernel formally verified in AnTT.",
+  },
+  {
+    repo: "saromanov/ratgrep",
+    tagline: "ripgrep-compatible file search tool written in Rattle, distributed as a single binary",
+    description: "ripgrep-compatible file search tool written in Rattle (a Rust-like dialect), distributed as a single binary.",
+  },
+  {
+    repo: "saromanov/textcheck",
+    tagline: "Streaming UTF-8 diagnostics in Rattle, Rust and Go with verified transition contracts",
+    description: "Check UTF-8 before importing data or in CI: reads a file or stdin, reports the first invalid byte sequence, and counts line endings, empty lines, and NUL bytes without printing line contents.",
+  },
+  {
+    repo: "saromanov/rattle-experiments",
+    tagline: "Experiment: an HTTP/1.1 router and server in Rattle, compared against popular Go and Rust routers",
+    description: "Experiment implementing an HTTP/1.1 router and server in Rattle with benchmarks against popular Go and Rust routers and servers.",
+  },
+  {
+    repo: "saromanov/rattle-coverage",
+    tagline: "What did this pull request prove, and which guarantees did it lose?",
+    description: "Draft JSON Schema and CI examples for verification coverage and mutation testing in Rattle — answering what a pull request proved and which guarantees it lost.",
+  },
+];
+
+const PROPOSED_COMMUNITY_PROJECTS: Array<{
+  name: string;
+  tagline: string;
+  description: string;
+  repo_url: string;
+  category: string;
+  proof_boundary: string;
+  proof_notes: string;
+  author_handle: string;
+  featured: number;
+}> = [
+  {
+    name: "Rattle Syntax Conformance Suite",
+    tagline: "Specification-derived syntax conformance test suite for Rattle",
+    description: "Focused on specification-derived compiler development: an open-source syntax conformance test suite for Rattle that allows agents to work on performance improvements and evolve the syntax without breaking existing implementations.",
+    repo_url: "https://github.com/modulovalue",
+    category: "Compilers & VMs",
+    proof_boundary: "Proposed / RFC",
+    proof_notes: "Proposed by Modestas Valauskas (@modulovalue) — open for collaborators and compiler-port alignment.",
+    author_handle: "modulovalue",
+    featured: 1,
+  },
+];
+
 function ensureCommunityProjectsSeeded() {
   const insertRepo = db.prepare(`
     INSERT OR IGNORE INTO watched_repos
@@ -545,6 +671,27 @@ function ensureCommunityProjectsSeeded() {
       item.author_handle,
       item.featured
     );
+  }
+  const updateProjectWords = db.prepare(`
+    UPDATE projects SET tagline = ?, description = ? WHERE repo_url = ?
+  `);
+  for (const item of AUTHOR_WORD_PROJECTS) {
+    updateProjectWords.run(item.tagline, item.description, `https://github.com/${item.repo}`);
+  }
+  for (const item of PROPOSED_COMMUNITY_PROJECTS) {
+    insertProject.run(
+      item.name,
+      item.tagline,
+      item.description,
+      item.repo_url,
+      "",
+      item.category,
+      item.proof_boundary,
+      item.proof_notes,
+      item.author_handle,
+      item.featured
+    );
+    updateProjectWords.run(item.tagline, item.description, item.repo_url);
   }
 }
 
