@@ -126,7 +126,7 @@
               <li><time>19:45</time><span data-i18n="meetups.a4">Live Proof Jam: verify a tiny parser or SIMD kernel in 60 min</span></li>
             </ul>
             <div class="hero-actions">
-              <a class="btn btn-primary" id="openluma-rsvp-link" href="http://localhost:3488/e/rattle-rd-01" target="_blank" rel="noreferrer" data-i18n="meetups.rsvp">RSVP on OpenLuma ↗</a>
+              <a class="btn btn-primary" id="openluma-rsvp-link" href="http://localhost:3488/e/rattle-rd-01" target="_blank" rel="noreferrer" data-i18n="meetups.rsvp">Apply to join our Meeting ↗</a>
               <a class="btn" href="https://github.com/anthropics/rattle/issues" target="_blank" rel="noreferrer" data-i18n="meetups.talk">Propose a Lightning Talk</a>
             </div>
           </article>
@@ -154,6 +154,85 @@
     </section>
 
     <!-- 02: Review Queue: Issues & PRs -->
+        <!-- WHAT IS RATTLE -->
+    <section class="section" id="what-is-rattle">
+      <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker" data-i18n="about.kicker">01b / The Language</div>
+            <h2 data-i18n="about.title">What is Rattle?</h2>
+            <p class="section-sub" data-i18n="about.sub">Anthropic's Rust-like, dependently-typed systems language that proves functional correctness from source contracts all the way down to x86-64 machine bytes.</p>
+          </div>
+        </div>
+
+        <div class="rattle-pipeline" aria-label="Rattle verification pipeline">
+          <div class="pipe-step">
+            <span class="pipe-num">01</span>
+            <strong>Rattle (.rt)</strong>
+            <p>Rust-like ownership + inline <code>requires</code> / <code>ensures</code> contracts — including inside <code>unsafe</code> blocks.</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">02</span>
+            <strong>MIR Program Logic</strong>
+            <p>Compiler lowers source to MIR and emits separation-logic proof obligations automatically.</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">03</span>
+            <strong>AnTT Kernel</strong>
+            <p>Cartesian cubical type theory proof assistant (230k+ Mathlib theorems checked) verifies every goal.</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">04</span>
+            <strong>Verified O3 x86-64</strong>
+            <p>Self-hosted optimizing backend carries MIR theorems down to executable Linux x86-64 bytes.</p>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div class="code-card scale-corner">
+            <div class="code-head">
+              <span class="mono">vec/src/lib.rt</span>
+              <span class="badge badge-x86">◈◈◈ Verified unsafe</span>
+            </div>
+            <pre><code>// Callers prove index &lt; length, so no runtime bounds check is emitted
+#[total]
+pub fn at(&amp;self, index: usize) -&gt; &amp;T
+    requires { index &lt; length self.now }
+    ensures  { specs.IsAt self.now index result.now }
+{
+    unsafe { &amp;*self.buffer.as_ptr().add(index) }
+}</code></pre>
+          </div>
+
+          <div class="tcb-card">
+            <h3 class="tcb-title">Honest Trust Boundary</h3>
+            <p class="card-desc">Rattle is an <strong>unaudited research preview</strong> (x86-64 Linux only, not accepting upstream PRs). Know what is proved vs. assumed:</p>
+            <div class="tcb-cols">
+              <div>
+                <div class="tcb-label tcb-proved">◈◈◈ Actually Proved</div>
+                <ul>
+                  <li>Memory safety &amp; absence of UB (even in <code>unsafe</code>)</li>
+                  <li>Functional <code>requires</code>/<code>ensures</code> contracts</li>
+                  <li>MIR → O3 x86-64 compilation preservation</li>
+                  <li>Verified <code>zlib</code> (~1.5× libdeflate) &amp; SIMD ray tracer</li>
+                </ul>
+              </div>
+              <div>
+                <div class="tcb-label tcb-trusted">◇ Still Trusted (TCB)</div>
+                <ul>
+                  <li>AnTT proof kernel &amp; elaborator</li>
+                  <li>Frontend lowering from <code>.rt</code> source to MIR</li>
+                  <li>Formal x86-64 &amp; Linux process machine model</li>
+                  <li>Any FFI / C foreign-function axioms</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="queue">
       <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
       <div class="wrap">
