@@ -1,0 +1,21 @@
+.github/ISSUE_TEMPLATE/lightning-talk.md
+  s_75b3f378e71be3::t_1273b89708a100 1-26
+public/index.html
+  s_75b3f378e71be3::t_6462d73bb761e2 130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "481d69ea142a8f010650e5995b01dfe1e6460a21",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
