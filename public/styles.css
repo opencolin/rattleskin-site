@@ -1293,10 +1293,10 @@ html[data-theme="parchment"] .item-drawer {
   );
 }
 
-[data-theme="shed"] .hero::before {
-  filter: contrast(1.06) sepia(0.18);
+html[data-theme="parchment"] .hero::before {
+  filter: contrast(1.08) sepia(0.15);
   mix-blend-mode: multiply;
-  opacity: 0.13;
+  opacity: 0.2;
 }
 
 /* Top Telemetry Strip (above hero so the 1782 engraving stays unobstructed) */
