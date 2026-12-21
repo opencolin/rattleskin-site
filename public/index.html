@@ -54,28 +54,10 @@
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero" id="hero">
-      <div class="scale-mesh" aria-hidden="true"></div>
-      <div class="scale-shimmer" aria-hidden="true"></div>
-      <div class="wrap hero-grid stagger">
-        <div class="reveal">
-          <div class="eyebrow">
-            <span class="eyebrow-dot"></span>
-            <span data-i18n="hero.eyebrow">Unofficial Rattle &amp; AnTT Community Hub</span>
-          </div>
-          <h1 data-i18n-html="hero.title">A single byte is deadly.<br /><em>Prove yours with Rattle.</em></h1>
-          <p class="hero-lead" data-i18n="hero.lead">
-            Rattleskin tracks active Rattle &amp; AnTT repositories, surfaces open issues and pull requests ready for review, catalogs community builds with explicit proof boundaries, and hosts builder meetups.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#meetups" data-i18n="meetups.rsvp">RSVP for Meetup #01</a>
-            <a class="btn" href="#queue" data-i18n="hero.ctaQueue">Browse Review Queue</a>
-            <button class="btn" id="open-project-modal" type="button" data-i18n="hero.ctaProject">+ Add Your Project</button>
-          </div>
-        </div>
-
-        <div class="telemetry reveal" aria-label="Live ecosystem counts">
+    <!-- Live Ecosystem Telemetry Strip -->
+    <div class="telemetry-bar" aria-label="Live ecosystem counts">
+      <div class="wrap">
+        <div class="telemetry telemetry-strip">
           <div class="stat">
             <div class="stat-value" id="stat-stars">—</div>
             <div class="stat-label" data-i18n="stat.stars">Stars</div>
@@ -101,6 +83,30 @@
             <div class="stat-label" data-i18n="stat.projects">Listed Projects</div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="scale-mesh" aria-hidden="true"></div>
+      <div class="scale-shimmer" aria-hidden="true"></div>
+      <div class="wrap hero-grid stagger">
+        <div class="reveal">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="hero.eyebrow">Unofficial Rattle &amp; AnTT Community Hub</span>
+          </div>
+          <h1 data-i18n-html="hero.title">A single byte is deadly.<br /><em>Prove yours with Rattle.</em></h1>
+          <p class="hero-lead" data-i18n="hero.lead">
+            Rattleskin tracks active Rattle &amp; AnTT repositories, surfaces open issues and pull requests ready for review, catalogs community builds with explicit proof boundaries, and hosts builder meetups.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#meetups" data-i18n="meetups.rsvp">RSVP for Meetup #01</a>
+            <a class="btn" href="#queue" data-i18n="hero.ctaQueue">Browse Review Queue</a>
+            <button class="btn" id="open-project-modal" type="button" data-i18n="hero.ctaProject">+ Add Your Project</button>
+          </div>
+        </div>
+
       </div>
     </section>
 

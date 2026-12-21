@@ -1298,3 +1298,63 @@ html[data-theme="parchment"] .item-drawer {
   mix-blend-mode: multiply;
   opacity: 0.13;
 }
+
+/* Top Telemetry Strip (above hero so the 1782 engraving stays unobstructed) */
+.telemetry-bar {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.telemetry-strip .stat {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 16px;
+  background: transparent;
+  border-right: 1px solid var(--border);
+}
+
+.telemetry-strip .stat:first-child {
+  padding-left: 0;
+}
+
+.telemetry-strip .stat:last-child {
+  border-right: 0;
+}
+
+.telemetry-strip .stat-value {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.telemetry-strip .stat-label {
+  margin-top: 0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.hero-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 900px) {
+  .telemetry-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .telemetry-strip .stat {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .telemetry-strip .stat:nth-child(3n) {
+    border-right: 0;
+  }
+}
