@@ -111,10 +111,11 @@ function isValidHttpUrl(raw: string): boolean {
 // Kick off an initial non-blocking sync on startup so the review queue is live immediately.
 syncAllRepos(false).catch((err) => console.error("[sync] startup error:", err));
 
-// Periodic refresh every 15 minutes
+// Periodic refresh every 30 minutes (configurable via SYNC_INTERVAL_MINUTES)
+const SYNC_INTERVAL_MS = Math.max(5, Number(process.env.SYNC_INTERVAL_MINUTES || 30)) * 60 * 1000;
 setInterval(() => {
   syncAllRepos(false).catch((err) => console.error("[sync] interval error:", err));
-}, 15 * 60 * 1000);
+}, SYNC_INTERVAL_MS);
 
 const server = Bun.serve({
   port: PORT,
