@@ -28,6 +28,8 @@ const SPAM_PATTERNS: RegExp[] = [
   /^delete all code\b|please, stop this madness/i,
   /shark bee|can rattle fix my nuke|uranium has rusted|claude fable|responsible compiler scaling/i,
   /may there be no claude in the world/i,
+  /ciallo|moegirl\.icu/i,
+  /^fix\s*:?\s*add copyright year and publisher name/i,
 ];
 
 const TECH_SIGNAL =
@@ -53,6 +55,17 @@ export function isSpamItem(item: FilterableItem): boolean {
 
   if (!hasTech && /<img\s/i.test(body) && body.replace(/<[^>]+>/g, "").trim().length < 80) {
     return true;
+  }
+
+  if (!hasTech) {
+    const lines = body.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 6);
+    if (lines.length >= 3) {
+      const counts = new Map<string, number>();
+      for (const l of lines) counts.set(l, (counts.get(l) || 0) + 1);
+      for (const c of counts.values()) {
+        if (c >= 3) return true;
+      }
+    }
   }
 
   return false;
