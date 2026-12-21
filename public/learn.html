@@ -71,6 +71,7 @@
           <a href="#m5">05 Ghost &amp; Models</a>
           <a href="#m6">06 Loops &amp; Workflow</a>
           <a href="#exercises">07 Exercises</a>
+          <a href="#quiz">08 Pop Quiz</a>
         </nav>
         <div class="learn-progress-bar">
           <span id="learn-progress-label">0 / 7 lessons completed</span>
@@ -366,6 +367,83 @@ impl Model for Percent {
             <h4>04. Read Upstream Examples</h4>
             <p>Audit two small, real verified crates in <code>anthropics/rattle</code>: <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples/rounding" target="_blank" rel="noreferrer"><code>examples/rounding</code> ↗</a> and <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples/chunks" target="_blank" rel="noreferrer"><code>examples/chunks</code> ↗</a>.</p>
             <p>Check <code>BUILD.bazel</code> for axioms, read <code>specs/</code> before <code>proofs/</code>, and join <a href="https://github.com/opencolin/rattleskin-site/discussions" target="_blank" rel="noreferrer">Community Discussions ↗</a> with questions.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 08 LIVE POP QUIZ -->
+      <section class="learn-section" id="quiz">
+        <div class="learn-section-head">
+          <div>
+            <div class="section-kicker">08 / Audience Pop Quiz</div>
+            <h2>Live Rattle 101 Pop Quiz</h2>
+          </div>
+          <label class="learn-check"><input type="checkbox" data-lesson="quiz" /> Done</label>
+        </div>
+        <p>Ask the room first, take a show of hands, then reveal the answer.</p>
+
+        <div class="learn-grid-2">
+          <article class="learn-card">
+            <h4>Q1. What happens when you write <code>a + b</code> on two <code>u8</code>s in plain Rattle?</h4>
+            <p><strong>A)</strong> Wraps modulo 256 &nbsp;·&nbsp; <strong>B)</strong> Panics at runtime &nbsp;·&nbsp; <strong>C)</strong> Generates a compile-time proof goal</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p><strong>C — Compile-time proof goal.</strong> Plain Rattle doesn’t insert runtime overflow checks; you prove <code>a + b &lt; 256</code> at compile time (or call <code>wrapping_add</code> if you want wrapping).</p>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>Q2. How much runtime CPU/memory overhead does a <code>ghost</code> field add to a struct?</h4>
+            <p><strong>A)</strong> 1 byte &nbsp;·&nbsp; <strong>B)</strong> 8 bytes (pointer) &nbsp;·&nbsp; <strong>C)</strong> Zero bytes</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p><strong>C — Zero bytes.</strong> Contracts, <code>specs/</code>, <code>proofs/</code>, and <code>ghost</code> invariants are completely erased before codegen.</p>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>Q3. Can a <code>#[total]</code> function call <code>println!</code>?</h4>
+            <p><strong>A)</strong> Yes &nbsp;·&nbsp; <strong>B)</strong> Only in debug mode &nbsp;·&nbsp; <strong>C)</strong> No</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p><strong>C — No.</strong> <code>#[total]</code> guarantees the function never panics and always terminates; syscalls can block, so IO requires <code>#[unconfined]</code>.</p>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>Q4. You’re auditing a verified Rattle crate. Which files do you actually have to trust/read?</h4>
+            <p><strong>A)</strong> Every line of <code>proofs/</code> &nbsp;·&nbsp; <strong>B)</strong> Contracts, <code>specs/</code>, and <code>BUILD.bazel</code> &nbsp;·&nbsp; <strong>C)</strong> The x86 disassembly</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p><strong>B — Contracts, <code>specs/</code>, and <code>BUILD.bazel</code>.</strong> AnTT mechanically checks <code>proofs/</code>; you only audit what is promised (contracts/specs) and whether any axioms were enabled in <code>BUILD.bazel</code>.</p>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>Q5. In a contract for <code>fn push(&amp;mut self, v: T)</code>, what do <code>self.old</code> and <code>self.new</code> mean?</h4>
+            <p><strong>A)</strong> Previous/next git commit &nbsp;·&nbsp; <strong>B)</strong> Value on entry vs. when the borrow ends &nbsp;·&nbsp; <strong>C)</strong> Stack vs. heap copy</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p><strong>B — Value on entry vs. when the borrow ends.</strong> For immutable <code>&amp;T</code> you use <code>x.now</code>; for mutable <code>&amp;mut T</code> you relate <code>x.old</code> and <code>x.new</code>.</p>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>Q6. Why does <code>(a + b) / 2</code> fail verification for <code>u8</code>, while <code>a + (b - a) / 2</code> (with <code>a ≤ b</code>) passes?</h4>
+            <p><strong>A)</strong> Division is illegal in Rattle &nbsp;·&nbsp; <strong>B)</strong> <code>a + b</code> can overflow 255 &nbsp;·&nbsp; <strong>C)</strong> AnTT dislikes parentheses</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p><strong>B — <code>a + b</code> overflows when <code>a = 200, b = 200</code>.</strong> Subtracting first keeps every intermediate value within <code>0..=255</code>, so AnTT proves it overflow-free.</p>
+            </details>
+          </article>
+
+          <article class="learn-card">
+            <h4>Q7. What happens if you put a <code>?</code> inside an AnTT proof file and run the build?</h4>
+            <p><strong>A)</strong> Syntax error &nbsp;·&nbsp; <strong>B)</strong> Skips the proof silently &nbsp;·&nbsp; <strong>C)</strong> Prints the exact open goal and every known fact</p>
+            <details>
+              <summary>Reveal answer</summary>
+              <p><strong>C — Prints the exact goal and context in <code>known</code>.</strong> Just like Lean/Agda holes, <code>?</code> lets you (or your coding agent) inspect exactly what AnTT still needs.</p>
+            </details>
           </article>
         </div>
       </section>
