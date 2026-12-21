@@ -29,6 +29,7 @@ const SPAM_PATTERNS: RegExp[] = [
   /shark bee|can rattle fix my nuke|uranium has rusted|claude fable|responsible compiler scaling/i,
   /may there be no claude in the world/i,
   /ciallo|moegirl\.icu/i,
+  /拉屎|滚出地球/i,
   /^fix\s*:?\s*add copyright year and publisher name/i,
 ];
 

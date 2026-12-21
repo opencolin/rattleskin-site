@@ -141,13 +141,14 @@ function renderQueue() {
   list.innerHTML = items.map((it) => {
     const key = `${it.repo_full_name}#${it.number}`;
     const isExpanded = expandedIds.has(key);
-    const trTitle = state.translateTitles ? langCache[it.title] : null;
+    const titleKey = (it.title || "").trim();
+    const trTitle = state.translateTitles ? langCache[titleKey] : null;
     const displayTitle = trTitle && trTitle.changed ? trTitle.translated : it.title;
     const origLine = trTitle && trTitle.changed
       ? `<span class="item-orig">${esc(t("queue.originalPrefix"))} ${esc(it.title)}</span>`
       : "";
 
-    const rawSummary = it.summary || "";
+    const rawSummary = (it.summary || "").trim();
     const trSummary = state.translateTitles && rawSummary ? langCache[rawSummary] : null;
     const displaySummary = trSummary && trSummary.changed ? trSummary.translated : rawSummary;
     const bodyText = (it.body || "").trim() || "(No description body provided on GitHub.)";
@@ -207,15 +208,18 @@ function renderQueue() {
 
 async function translateVisibleTitles() {
   const btn = document.getElementById("translate-btn");
-  const langCache = (state.translations[state.lang] ||= {});
+  const targetLang = state.lang;
+  const langCache = (state.translations[targetLang] ||= {});
   const texts = [];
   for (const it of state.items) {
-    if (it.title && !langCache[it.title]) texts.push(it.title);
-    if (it.summary && !langCache[it.summary]) texts.push(it.summary);
+    const tk = (it.title || "").trim();
+    const sk = (it.summary || "").trim();
+    if (tk && !langCache[tk]) texts.push(tk);
+    if (sk && !langCache[sk]) texts.push(sk);
   }
   const nonAscii = (str) => /[^\x00-\x7F]/.test(str);
   const uniqueMissing = Array.from(new Set(texts)).filter((str) =>
-    state.lang === "en" ? nonAscii(str) : true
+    targetLang === "en" ? nonAscii(str) : true
   );
 
   if (uniqueMissing.length === 0) {
@@ -226,16 +230,18 @@ async function translateVisibleTitles() {
   btn.disabled = true;
   btn.textContent = t("queue.translating");
   try {
-    for (let i = 0; i < uniqueMissing.length; i += 30) {
-      const chunk = uniqueMissing.slice(i, i + 30);
+    for (let i = 0; i < uniqueMissing.length; i += 16) {
+      if (state.lang !== targetLang) break;
+      const chunk = uniqueMissing.slice(i, i + 16);
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ texts: chunk, target: state.lang }),
+        body: JSON.stringify({ texts: chunk, target: targetLang }),
       });
       if (res.ok) {
         const data = await res.json();
         Object.assign(langCache, data.translations || {});
+        if (state.lang === targetLang) renderQueue();
       }
     }
   } finally {
@@ -250,6 +256,7 @@ async function loadOverview() {
   const res = await fetch("/api/overview");
   state.overview = await res.json();
   renderOverview();
+  translateOverviewTexts();
 }
 
 async function loadQueue() {
@@ -275,6 +282,7 @@ langSelect.addEventListener("change", async (e) => {
   applyTranslations();
   renderOverview();
   renderQueue();
+  translateOverviewTexts();
   if (state.translateTitles) {
     await translateVisibleTitles();
   }
@@ -607,59 +615,54 @@ if (state.kind !== "all") {
   }
 })();
 
-// Auto-translate Watched Repos & Projects cards when language changes or non-English text is present
+// Auto-translate Watched Repos & Projects cards for all languages (and non-English -> EN)
 async function translateOverviewTexts() {
-  const lang = window.RattleI18n?.getLang?.() || "en";
+  const lang = state.lang || "en";
   const nodes = Array.from(
-    document.querySelectorAll("#repos-grid .repo-desc, #projects-grid .project-tagline, #projects-grid .project-desc")
+    document.querySelectorAll("#repos-grid .repo-desc, #projects-grid .project-tagline, #projects-grid .project-desc, #projects-grid .project-notes")
   );
   if (!nodes.length) return;
   const originals = nodes.map((el) => {
-    if (!el.dataset.origText) el.dataset.origText = el.textContent || "";
+    if (!el.dataset.origText) el.dataset.origText = (el.textContent || "").trim();
     return el.dataset.origText;
   });
-  const toTranslate = originals.filter((t) =>
-    t.trim() && (lang !== "en" || /[^\x00-\x7F]/.test(t))
-  );
+  const langCache = (state.translations[lang] ||= {});
+  const toTranslate = Array.from(new Set(
+    originals.filter((txt) => txt && !langCache[txt] && (lang !== "en" || /[^\x00-\x7F]/.test(txt)))
+  ));
+
+  const applyCached = () => {
+    if (state.lang !== lang) return;
+    nodes.forEach((el, i) => {
+      const orig = originals[i];
+      const hit = langCache[orig];
+      el.textContent = hit && hit.changed ? hit.translated : orig;
+    });
+  };
+
   if (!toTranslate.length) {
-    nodes.forEach((el, i) => { el.textContent = originals[i]; });
+    applyCached();
     return;
   }
+
   try {
-    const res = await fetch("/api/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texts: toTranslate, target: lang }),
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    const map = new Map();
-    toTranslate.forEach((src) => map.set(src, data.translations?.[src]?.translated || src));
-    nodes.forEach((el, i) => {
-      el.textContent = map.get(originals[i]) || originals[i];
-    });
+    for (let i = 0; i < toTranslate.length; i += 20) {
+      if (state.lang !== lang) break;
+      const chunk = toTranslate.slice(i, i + 20);
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texts: chunk, target: lang }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        Object.assign(langCache, data.translations || {});
+        applyCached();
+      }
+    }
   } catch {}
 }
 
-window.addEventListener("rattle:lang-change", () => { translateOverviewTexts(); });
-const _origRenderRepos = typeof renderRepos === "function" ? renderRepos : null;
-if (_origRenderRepos) {
-  renderRepos = function (...args) {
-    const out = _origRenderRepos.apply(this, args);
-    translateOverviewTexts();
-    return out;
-  };
-}
-const _origRenderProjects = typeof renderProjects === "function" ? renderProjects : null;
-if (_origRenderProjects) {
-  renderProjects = function (...args) {
-    const out = _origRenderProjects.apply(this, args);
-    translateOverviewTexts();
-    return out;
-  };
-}
-
-// Live Luma attendee counts (approved & pending) on featured meeting card
 (async function loadMeetupStats() {
   const elApp = document.getElementById("meetup-approved");
   const elPend = document.getElementById("meetup-pending");
