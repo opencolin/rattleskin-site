@@ -70,6 +70,12 @@ CREATE TABLE IF NOT EXISTS contributor_snapshots (
   synced_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS contributor_activity_snapshots (
+  repo_full_name TEXT PRIMARY KEY REFERENCES watched_repos(full_name) ON DELETE CASCADE,
+  activity_json TEXT NOT NULL,
+  synced_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS subscribers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,

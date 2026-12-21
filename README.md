@@ -9,7 +9,7 @@ An open-source community hub, repository radar, and meetup home for the [Rattle]
 - **Live Review Queue**: Aggregates open GitHub issues and pull requests across `anthropics/rattle` and every community-submitted repository, filterable by type (PR / Issue), repo, author, or label.
 - **Submit a Repo to Watch**: Validates any public GitHub repository live via the GitHub API, starts tracking its open issues and PRs, and includes it in the digest.
 - **Project Directory with Proof Boundaries**: Community listings require an explicit proof-boundary classification (`Verified to x86`, `AnTT Kernel Checked`, `Spec Check Only`, `Unproved / Utility`) plus trust-boundary notes.
-- **Contributors** (`/contributors`): Ranks GitHub accounts by attributed commits across watched public repositories and projects by synced repository stars. Directory-only credits and projects without independent star counts are still shown, unranked.
+- **Contributors** (`/contributors`): Gives GitHub accounts one point per commit, authored issue, or authored pull request across watched public repositories, including closed items. Projects are still ranked by synced repository stars. Directory-only credits and projects without independent star counts are shown unranked.
 - **Daily or Weekly Digest + RSS**: Pick a subscription frequency, preview either plain-text digest, or follow the RSS 2.0 feed (`/feed.xml`).
 - **Meetups & Proof Jams**: Event listing and community discussion links.
 

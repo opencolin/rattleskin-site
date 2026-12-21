@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { isSpamItem } from "./spam";
 
 const GITHUB_API = "https://api.github.com";
 const SYNC_TTL_MS = 10 * 60 * 1000; // 10 minutes per repo
@@ -20,13 +21,19 @@ export interface GitHubContributor {
   contributions: number;
 }
 
+export interface GitHubContributorActivity {
+  login: string;
+  issues: number;
+  pullRequests: number;
+}
+
 export class GitHubRateLimitError extends Error {}
 
-export async function fetchRepoContributors(fullName: string, signal: AbortSignal): Promise<GitHubContributor[] | null> {
+async function publicRepoRequest(fullName: string, signal: AbortSignal) {
   const base = `${GITHUB_API}/repos/${fullName.split("/").map(encodeURIComponent).join("/")}`;
   const options = { headers: githubHeaders(), signal };
-  const request = async (url: string) => {
-    const res = await fetch(url, options);
+  const request = async (path = "") => {
+    const res = await fetch(`${base}${path}`, options);
     if (res.status === 429 || (res.status === 403 &&
       (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.has("retry-after")))) {
       throw new GitHubRateLimitError();
@@ -35,12 +42,19 @@ export async function fetchRepoContributors(fullName: string, signal: AbortSigna
     return res;
   };
 
-  const metadata = await request(base);
-  if ((await metadata.json() as { private?: boolean }).private !== false) return null;
+  const metadata = await request();
+  const repo = await metadata.json() as { private?: boolean; has_issues?: boolean };
+  if (repo.private !== false) return null;
+  return { request, hasIssues: repo.has_issues !== false };
+}
+
+export async function fetchRepoContributors(fullName: string, signal: AbortSignal): Promise<GitHubContributor[] | null> {
+  const repo = await publicRepoRequest(fullName, signal);
+  if (!repo) return null;
 
   const contributors: GitHubContributor[] = [];
   for (let page = 1; ; page++) {
-    const res = await request(`${base}/contributors?anon=false&per_page=100&page=${page}`);
+    const res = await repo.request(`/contributors?anon=false&per_page=100&page=${page}`);
     if (res.status === 204) break;
     const entries = await res.json() as (GitHubContributor & { type?: string })[];
     for (const entry of entries) {
@@ -51,6 +65,43 @@ export async function fetchRepoContributors(fullName: string, signal: AbortSigna
     if (!/\brel="next"/.test(res.headers.get("link") || "")) break;
   }
   return contributors;
+}
+
+interface RepoIssue {
+  number: number;
+  title: string;
+  body?: string | null;
+  user?: { login: string; type: string } | null;
+  pull_request?: object;
+}
+
+export async function fetchRepoContributorActivity(fullName: string, signal: AbortSignal): Promise<GitHubContributorActivity[] | null> {
+  const repo = await publicRepoRequest(fullName, signal);
+  if (!repo) return null;
+
+  const activity = new Map<string, GitHubContributorActivity>();
+  const seen = new Set<number>();
+  const endpoint = repo.hasIssues ? "issues" : "pulls";
+  for (let page = 1; ; page++) {
+    const res = await repo.request(`/${endpoint}?state=all&sort=created&direction=asc&per_page=100&page=${page}`);
+    const items = await res.json() as RepoIssue[];
+    for (const item of items) {
+      const user = item.user;
+      if (user?.type !== "User" || !user.login || seen.has(item.number) || isSpamItem(item)) continue;
+      seen.add(item.number);
+
+      const key = user.login.toLowerCase();
+      let author = activity.get(key);
+      if (!author) {
+        author = { login: user.login, issues: 0, pullRequests: 0 };
+        activity.set(key, author);
+      }
+      if (endpoint === "pulls" || item.pull_request) author.pullRequests++;
+      else author.issues++;
+    }
+    if (!/\brel="next"/.test(res.headers.get("link") || "")) break;
+  }
+  return [...activity.values()];
 }
 
 function digestBody(raw: string | null | undefined): string {

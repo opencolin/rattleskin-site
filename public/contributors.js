@@ -71,19 +71,46 @@ function renderList(id, rows) {
   count.hidden = false;
 }
 
+function formatCount(count, singular) {
+  return `${number.format(count)} ${count === 1 ? singular : `${singular}s`}`;
+}
+
+function accountDetails(person) {
+  const parts = [];
+  if (person.score) {
+    parts.push(formatCount(person.commits, "commit"), formatCount(person.issues, "issue"), formatCount(person.pullRequests, "PR"));
+  }
+  if (person.projects) parts.push(formatCount(person.projects, "listed project"));
+  return parts.join(" · ");
+}
+
+function showLeaderboardStatus(status, message, retryLabel) {
+  status.textContent = message ? `${message} ` : "";
+  status.hidden = !message;
+  if (!retryLabel) return;
+
+  const retry = text("button", "btn btn-sm", retryLabel);
+  retry.type = "button";
+  retry.addEventListener("click", () => {
+    showLeaderboardStatus(status, "Loading the leaderboard…");
+    loadLeaderboard();
+  });
+  status.append(retry);
+}
+
 async function loadLeaderboard() {
   const status = document.getElementById("leaderboard-status");
   try {
     const response = await fetch("/api/contributors");
     if (!response.ok) throw new Error("Could not load the leaderboard");
-    const { contributors, projects, coverage } = await response.json();
+    const { contributors, projects, coverage, refreshing } = await response.json();
     renderList("people", contributors.map((person) => row(
       person.rank,
       `@${person.name}`,
       `https://github.com/${encodeURIComponent(person.name)}`,
-      person.projects ? `${number.format(person.projects)} listed ${person.projects === 1 ? "project" : "projects"}` : "",
-      person.commits || null,
-      person.commits === 1 ? "commit" : "commits",
+      accountDetails(person),
+      person.score || null,
+      person.score === 1 ? "point" : "points",
     )));
     renderList("projects", projects.map((project) => row(
       project.rank,
@@ -94,19 +121,15 @@ async function loadLeaderboard() {
       project.stars === 1 ? "star" : "stars",
       project.proofBoundary,
     )));
-    status.textContent = coverage.synced < coverage.watched
-      ? `Commit data is available for ${number.format(coverage.synced)} of ${number.format(coverage.watched)} watched repositories. Rankings may be incomplete.`
-      : "";
-    status.hidden = !status.textContent;
+    if (coverage.synced < coverage.watched || coverage.activitySynced < coverage.watched) {
+      const watched = number.format(coverage.watched);
+      const message = `Coverage: commits from ${number.format(coverage.synced)} of ${watched} repositories; issues and PRs from ${number.format(coverage.activitySynced)} of ${watched}.`;
+      showLeaderboardStatus(status, `${message} ${refreshing ? "Sync in progress." : "Rankings may be incomplete."}`, "Refresh");
+    } else {
+      showLeaderboardStatus(status, "");
+    }
   } catch {
-    status.textContent = "Couldn’t load the leaderboard. ";
-    const retry = text("button", "btn btn-sm", "Try again");
-    retry.type = "button";
-    retry.addEventListener("click", () => {
-      status.textContent = "Loading the leaderboard…";
-      loadLeaderboard();
-    });
-    status.append(retry);
+    showLeaderboardStatus(status, "Couldn’t load the leaderboard.", "Try again");
   }
 }
 

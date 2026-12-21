@@ -1,5 +1,8 @@
 import { db } from "./db";
-import { fetchRepoContributors, GitHubRateLimitError, type GitHubContributor } from "./github";
+import {
+  fetchRepoContributorActivity, fetchRepoContributors, GitHubRateLimitError,
+  type GitHubContributor, type GitHubContributorActivity,
+} from "./github";
 
 const SNAPSHOT_TTL_MS = 6 * 60 * 60 * 1000;
 const RETRY_MS = 5 * 60 * 1000;
@@ -22,10 +25,17 @@ interface Project {
   proof_boundary: string;
 }
 
-interface Snapshot {
+interface SnapshotTime {
   repo_full_name: string;
-  contributors_json: string;
   synced_at: number;
+}
+
+interface Snapshot extends SnapshotTime {
+  contributors_json: string;
+}
+
+interface ActivitySnapshot extends SnapshotTime {
+  activity_json: string;
 }
 
 function repoSlug(url: string) {
@@ -51,15 +61,15 @@ function rank<T extends { name: string }>(entries: T[], score: (entry: T) => num
   });
 }
 
-export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: Snapshot[]) {
-  const people = new Map<string, { name: string; commits: number; projects: number }>();
+export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: Snapshot[], activitySnapshots: ActivitySnapshot[]) {
+  const people = new Map<string, { name: string; commits: number; issues: number; pullRequests: number; projects: number }>();
   const reposBySlug = new Map(repos.map((repo) => [repo.full_name.toLowerCase(), repo]));
   const upstreamOwners = new Set(repos.filter((repo) => repo.is_upstream).map((repo) => repo.full_name.split("/")[0].toLowerCase()));
   const getPerson = (name: string) => {
     const key = name.toLowerCase();
     let person = people.get(key);
     if (!person) {
-      person = { name, commits: 0, projects: 0 };
+      person = { name, commits: 0, issues: 0, pullRequests: 0, projects: 0 };
       people.set(key, person);
     }
     return person;
@@ -68,6 +78,13 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
   for (const snapshot of snapshots) {
     for (const { login, contributions } of JSON.parse(snapshot.contributors_json) as GitHubContributor[]) {
       getPerson(login).commits += contributions;
+    }
+  }
+  for (const snapshot of activitySnapshots) {
+    for (const { login, issues, pullRequests } of JSON.parse(snapshot.activity_json) as GitHubContributorActivity[]) {
+      const person = getPerson(login);
+      person.issues += issues;
+      person.pullRequests += pullRequests;
     }
   }
 
@@ -105,33 +122,47 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
     });
   }
 
+  const contributors = [...people.values()].map((person) => ({
+    ...person, score: person.commits + person.issues + person.pullRequests,
+  }));
   return {
-    contributors: rank([...people.values()], (person) => person.commits || null),
+    contributors: rank(contributors, (person) => person.score || null),
     projects: rank(projects, (project) => project.stars),
-    coverage: { synced: snapshots.length, watched: repos.length },
+    coverage: { synced: snapshots.length, activitySynced: activitySnapshots.length, watched: repos.length },
   };
 }
 
 let refreshing: Promise<void> | null = null;
 let lastAttempt = 0;
 
-async function refreshSnapshots(repos: Repo[]) {
+const snapshotSources = {
+  commits: { table: "contributor_snapshots", column: "contributors_json", fetch: fetchRepoContributors, timeout: 5_000 },
+  activity: { table: "contributor_activity_snapshots", column: "activity_json", fetch: fetchRepoContributorActivity, timeout: 25_000 },
+};
+
+async function refreshSnapshots(repos: Repo[], source: keyof typeof snapshotSources) {
+  const { table, column, fetch, timeout } = snapshotSources[source];
   const save = db.prepare(`
-    INSERT INTO contributor_snapshots (repo_full_name, contributors_json, synced_at) VALUES (?, ?, ?)
-    ON CONFLICT(repo_full_name) DO UPDATE SET contributors_json = excluded.contributors_json, synced_at = excluded.synced_at
+    INSERT INTO ${table} (repo_full_name, ${column}, synced_at) VALUES (?, ?, ?)
+    ON CONFLICT(repo_full_name) DO UPDATE SET ${column} = excluded.${column}, synced_at = excluded.synced_at
   `);
   for (const repo of repos) {
     try {
-      const contributors = await fetchRepoContributors(repo.full_name, AbortSignal.timeout(5_000));
-      if (contributors === null) {
-        db.query("DELETE FROM contributor_snapshots WHERE repo_full_name = ?").run(repo.full_name);
+      const data = await fetch(repo.full_name, AbortSignal.timeout(timeout));
+      if (data === null) {
+        db.query(`DELETE FROM ${table} WHERE repo_full_name = ?`).run(repo.full_name);
         continue;
       }
-      save.run(repo.full_name, JSON.stringify(contributors), Date.now());
+      save.run(repo.full_name, JSON.stringify(data), Date.now());
     } catch (error) {
-      if (error instanceof GitHubRateLimitError) break;
+      if (error instanceof GitHubRateLimitError) throw error;
     }
   }
+}
+
+function staleRepos(repos: Repo[], snapshots: SnapshotTime[], now: number) {
+  const syncedAt = new Map(snapshots.map((snapshot) => [snapshot.repo_full_name, snapshot.synced_at]));
+  return repos.filter((repo) => now - (syncedAt.get(repo.full_name) ?? 0) >= SNAPSHOT_TTL_MS);
 }
 
 export async function getLeaderboard() {
@@ -139,20 +170,26 @@ export async function getLeaderboard() {
   let repos = readRepos();
   const listings = db.query<Project, []>("SELECT * FROM projects ORDER BY id").all();
   const readSnapshots = () => db.query<Snapshot, []>("SELECT * FROM contributor_snapshots").all();
+  const readActivitySnapshots = () => db.query<ActivitySnapshot, []>("SELECT * FROM contributor_activity_snapshots").all();
   let snapshots = readSnapshots();
+  let activitySnapshots = readActivitySnapshots();
   const now = Date.now();
-  const syncedAt = new Map(snapshots.map((snapshot) => [snapshot.repo_full_name, snapshot.synced_at]));
-  const stale = repos.filter((repo) => now - (syncedAt.get(repo.full_name) ?? 0) >= SNAPSHOT_TTL_MS);
-  if (stale.length && !refreshing && now - lastAttempt >= RETRY_MS) {
+  const stale = staleRepos(repos, snapshots, now);
+  const staleActivity = staleRepos(repos, activitySnapshots, now);
+  if ((stale.length || staleActivity.length) && !refreshing && now - lastAttempt >= RETRY_MS) {
     lastAttempt = now;
-    refreshing = refreshSnapshots(stale)
-      .catch((error) => console.error("[contributors] refresh failed:", error))
+    refreshing = refreshSnapshots(stale, "commits")
+      .then(() => refreshSnapshots(staleActivity, "activity"))
+      .catch((error) => {
+        if (!(error instanceof GitHubRateLimitError)) console.error("[contributors] refresh failed:", error);
+      })
       .finally(() => { refreshing = null; });
   }
-  if (!snapshots.length && refreshing) {
+  if ((!snapshots.length || !activitySnapshots.length) && refreshing) {
     await Promise.race([refreshing, Bun.sleep(5_000)]);
     snapshots = readSnapshots();
+    activitySnapshots = readActivitySnapshots();
     repos = readRepos();
   }
-  return buildLeaderboard(repos, listings, snapshots);
+  return { ...buildLeaderboard(repos, listings, snapshots, activitySnapshots), refreshing: refreshing !== null };
 }
