@@ -1,0 +1,23 @@
+public/index.html
+  s_575c0d1340deaf::t_ac3014a7f3d1b4 158-164
+public/i18n.js
+  s_575c0d1340deaf::t_e75d3f3fb0b6c3 78-84,177-183,276-282,375-381,474-480
+src/mcp.ts
+  s_575c0d1340deaf::t_3f0d3c91e46f75 23-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8495792479f7d5f2846a002a7261525a83dca6f8",
+  "prompts": {},
+  "sessions": {
+    "s_575c0d1340deaf": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "dawn-perfume",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
