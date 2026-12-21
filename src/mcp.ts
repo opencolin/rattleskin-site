@@ -11,12 +11,12 @@ const SERVER_INFO = {
 
 const MEETUPS = [
   {
-    id: "rattleskin-01",
-    title: "Rattleskin #01: Proving Real Systems Down to x86",
+    id: "rattle-rd-01",
+    title: "Rattle Research & Development Meeting",
     date: "2027-01-21T18:00:00-08:00",
     location: "San Francisco, CA + Livestream",
     capacity: 80,
-    rsvp_url: `${(process.env.OPENLUMA_URL || "http://localhost:3488").replace(/\/+$/, "")}/e/rattleskin-01`,
+    rsvp_url: `${(process.env.OPENLUMA_URL || "http://localhost:3488").replace(/\/+$/, "")}/e/rattle-rd-01`,
     agenda: [
       "18:00 — Doors, pizza, and pre-bootstrapped Rattle cloud sandboxes",
       "18:30 — Architecture walkthrough: Rattle MIR -> AnTT -> x86-model",

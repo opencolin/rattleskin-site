@@ -490,7 +490,7 @@ fetch("/api/config")
     if (cfg?.openlumaUrl) {
       openlumaUrl = cfg.openlumaUrl.replace(/\/+$/, "");
       const rsvp = document.getElementById("openluma-rsvp-link");
-      if (rsvp) rsvp.href = `${openlumaUrl}/e/rattleskin-01`;
+      if (rsvp) rsvp.href = `${openlumaUrl}/e/rattle-rd-01`;
     }
   })
   .catch(() => {})

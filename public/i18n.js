@@ -61,7 +61,7 @@ window.RATTLESKIN_I18N = {
     "meetups.badge1": "MEETUP #01",
     "meetups.badge2": "SAN FRANCISCO + LIVESTREAM",
     "meetups.badge3": "JANUARY 2027",
-    "meetups.cardTitle": "Rattleskin #01: Proving Real Systems Down to x86",
+    "meetups.cardTitle": "Rattle Research & Development Meeting",
     "meetups.cardDesc": "A hands-on evening dissecting Rattle's MIR logic, AnTT's cubical tactics, and the verified AVX-512 zlib demo — followed by a live 60-minute Proof Jam where attendees pair with agents to close real AnTT goals.",
     "meetups.a1": "Doors, pizza, and pre-bootstrapped Rattle cloud sandboxes",
     "meetups.a2": "Architecture walkthrough: Rattle MIR → AnTT → x86-model",
