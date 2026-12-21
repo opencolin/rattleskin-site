@@ -67,7 +67,7 @@ window.RATTLESKIN_I18N = {
     "meetups.a2": "Architecture walkthrough: Rattle MIR → AnTT → x86-model",
     "meetups.a3": "Lightning talks: <code>proofloop</code>, parser spec bugs, and OSS ports",
     "meetups.a4": "Live Proof Jam: verify a tiny parser or SIMD kernel in 60 min",
-    "meetups.rsvp": "Get Meetup #01 Luma Link",
+    "meetups.rsvp": "Apply to join our Meeting ↗",
     "meetups.talk": "Propose a Lightning Talk",
     "ch.1": "Upstream research preview repository: compiler, AnTT proof assistant, and formal x86-64 Linux model.",
     "ch.2title": "Upstream Issues & Soundness Notes ↗",
