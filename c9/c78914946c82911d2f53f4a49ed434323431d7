@@ -1,0 +1,21 @@
+public/i18n.js
+  s_75b3f378e71be3::t_92061aa62c27e7 14-15,100-101,186-187,272-273,358-359
+public/index.html
+  s_75b3f378e71be3::t_8944b4cf8841e0 81,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c9c78914946c82911d2f53f4a49ed434323431d7",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
