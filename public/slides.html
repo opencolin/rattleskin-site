@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rattle 101 — Slide Deck — Rattleskin</title>
+  <meta name="description" content="Rattle 101 presentation slide deck with artwork, cute rattlesnakes, code examples, and live audience pop quiz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .deck-chrome {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deck-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      z-index: 20;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .deck-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .deck-topbar a {
+      color: var(--ink-dim);
+      text-decoration: none;
+    }
+
+    .deck-topbar a:hover {
+      color: var(--accent);
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .deck-btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .deck-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .deck-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 36px 40px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      height: 100%;
+      max-height: 680px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 40px 48px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .slide.active {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+      animation: slideIn 220ms ease-out;
+    }
+
+    .slide.layout-wide.active {
+      grid-template-columns: 1.55fr 0.65fr;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .slide h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+      font-weight: 400;
+      line-height: 1.04;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+
+    .slide h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+
+    .slide p, .slide li {
+      font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+      line-height: 1.55;
+      color: var(--ink-dim);
+    }
+
+    .slide ul {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+
+    .slide li {
+      margin-bottom: 10px;
+    }
+
+    .slide strong {
+      color: var(--ink);
+    }
+
+    .slide code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      color: var(--accent);
+    }
+
+    .slide pre {
+      margin: 14px 0 0;
+      padding: 16px 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: clamp(12px, 1.05vw, 14px);
+      line-height: 1.5;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .slide pre code {
+      color: var(--ink);
+      font-size: inherit;
+    }
+
+    .slide-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .engraving-frame {
+      width: 100%;
+      max-width: 390px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      padding: 10px;
+      background: var(--bg);
+    }
+
+    .engraving-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 2px;
+      filter: invert(0.92) sepia(0.18) contrast(1.08);
+      mix-blend-mode: lighten;
+    }
+
+    [data-theme="parchment"] .engraving-frame img {
+      filter: sepia(0.25) contrast(1.12);
+      mix-blend-mode: multiply;
+    }
+
+    .engraving-cap {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-mute);
+      text-align: center;
+    }
+
+    .cute-snake-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      background: var(--bg);
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .cute-snake-card svg {
+      width: 210px;
+      height: 210px;
+      animation: snakeFloat 3.6s ease-in-out infinite;
+    }
+
+    .cute-snake-caption {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-mute);
+      text-align: center;
+    }
+
+    @keyframes snakeFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .quiz-box {
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      padding: 14px 18px;
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .quiz-opts {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--ink-dim);
+      margin-bottom: 8px;
+    }
+
+    .quiz-answer {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line-strong);
+      color: var(--accent);
+      font-size: 0.92rem;
+    }
+
+    .slide.revealed .quiz-answer {
+      display: block;
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .mini-pill {
+      padding: 10px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--bg);
+      font-size: 0.9rem;
+    }
+
+    .mini-pill strong {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 2px;
+      color: var(--accent);
+    }
+
+    .deck-progress {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--line);
+    }
+
+    .deck-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 200ms ease;
+    }
+
+    .deck-hint {
+      position: fixed;
+      right: 24px;
+      bottom: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-mute);
+    }
+
+    @media (max-width: 900px) {
+      .deck-stage { padding: 12px; }
+      .slide { padding: 22px; max-height: none; overflow-y: auto; }
+      .slide.active, .slide.layout-wide.active { grid-template-columns: 1fr; }
+      .cute-snake-card svg { width: 150px; height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-chrome">
+    <header class="deck-topbar">
+      <div class="deck-topbar-left">
+        <a href="/">← rattle.skin</a>
+        <a href="/learn">/learn</a>
+        <span id="slide-counter" style="color:var(--accent)">01 / 13</span>
+      </div>
+      <div class="deck-controls">
+        <button class="deck-btn" id="btn-prev" type="button">← Prev</button>
+        <button class="deck-btn" id="btn-reveal" type="button" hidden>Reveal Answer (R)</button>
+        <button class="deck-btn" id="btn-next" type="button">Next →</button>
+        <button class="deck-btn" id="shed-theme-btn" type="button">Shed (S)</button>
+        <button class="deck-btn" id="btn-fs" type="button">Fullscreen (F)</button>
+      </div>
+    </header>
+
+    <main class="deck-stage">
+      <!-- SLIDE 01: TITLE -->
+      <section class="slide active" data-title="Title">
+        <div>
+          <div class="slide-kicker">Rattle Research &amp; Development Meeting · 101</div>
+          <h1>A single byte is deadly.<br/>Prove yours with Rattle.</h1>
+          <p>A 15-minute crash course in Anthropic’s dependently-typed systems language, the <strong>AnTT</strong> proof assistant, and formal verification down to x86-64 machine bytes.</p>
+          <p style="margin-top:18px;font-family:var(--mono);font-size:0.9rem;color:var(--accent)">rattle.skin/learn &nbsp;·&nbsp; rattle.skin/slides</p>
+        </div>
+        <div class="slide-art">
+          <div class="engraving-frame">
+            <img src="/hero-engraving.jpg" alt="The American Rattle Snake, 1782 engraving" />
+            <div class="engraving-cap">The American Rattle Snake (James Gillray, 1782)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: WHY RATTLE -->
+      <section class="slide" data-title="Why Rattle">
+        <div>
+          <div class="slide-kicker">01 / Why Rattle Exists</div>
+          <h2>Rust safety. C speed. Lean proofs. One compiler.</h2>
+          <ul>
+            <li><strong>Ownership &amp; borrowing:</strong> feels like Rust (<code>&amp;</code>, <code>&amp;mut</code>, traits, enums, generics, <code>async</code>).</li>
+            <li><strong>End-to-end verification:</strong> proves functional correctness from source contracts down to <strong>x86-64 Linux bytes</strong>.</li>
+            <li><strong>Zero proof overhead:</strong> contracts &amp; proofs vanish before codegen. Upstream verified <code>zlib</code> runs <strong>~1.5× libdeflate</strong> with verified AVX-512 asm.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute speedy rattlesnake wearing goggles">
+              <!-- Coiled body -->
+              <path d="M40 155 C30 120, 165 120, 155 155 C148 178, 52 178, 40 155 Z" fill="#6b8f5e" stroke="#2f4a27" stroke-width="4"/>
+              <path d="M58 135 C52 108, 145 108, 138 135" fill="#7da36e" stroke="#2f4a27" stroke-width="4"/>
+              <!-- Diamond scales -->
+              <polygon points="80,148 88,140 96,148 88,156" fill="#d9a441"/>
+              <polygon points="106,148 114,140 122,148 114,156" fill="#d9a441"/>
+              <!-- Rattle tail -->
+              <ellipse cx="164" cy="144" rx="8" ry="6" fill="#e5c16c" stroke="#2f4a27" stroke-width="3"/>
+              <ellipse cx="174" cy="136" rx="7" ry="5" fill="#d9a441" stroke="#2f4a27" stroke-width="3"/>
+              <ellipse cx="182" cy="128" rx="5" ry="4" fill="#e5c16c" stroke="#2f4a27" stroke-width="3"/>
+              <!-- Neck & Head -->
+              <path d="M98 122 C96 92, 95 72, 100 62" stroke="#7da36e" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="100" cy="64" rx="34" ry="26" fill="#8bb57a" stroke="#2f4a27" stroke-width="4"/>
+              <!-- Speed goggles -->
+              <rect x="70" y="50" width="26" height="18" rx="7" fill="#fff8e7" stroke="#d97706" stroke-width="3.5"/>
+              <rect x="104" y="50" width="26" height="18" rx="7" fill="#fff8e7" stroke="#d97706" stroke-width="3.5"/>
+              <line x1="96" y1="59" x2="104" y2="59" stroke="#d97706" stroke-width="3.5"/>
+              <circle cx="83" cy="59" r="5" fill="#1c1917"/><circle cx="85" cy="57" r="1.8" fill="#fff"/>
+              <circle cx="117" cy="59" r="5" fill="#1c1917"/><circle cx="119" cy="57" r="1.8" fill="#fff"/>
+              <!-- Blush & Smile & Tongue -->
+              <ellipse cx="76" cy="74" rx="5" ry="3" fill="#f48c8c" opacity="0.7"/>
+              <ellipse cx="124" cy="74" rx="5" ry="3" fill="#f48c8c" opacity="0.7"/>
+              <path d="M92 75 Q100 82 108 75" stroke="#2f4a27" stroke-width="3" stroke-linecap="round"/>
+              <path d="M100 80 L100 92 L95 97 M100 92 L105 97" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Speed lines -->
+              <path d="M26 52 H48 M20 66 H44 M28 80 H48" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="cute-snake-caption">Verified AVX-512 Zoomies (~1.5× libdeflate)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: MENTAL MODEL & CRATE LAYOUT -->
+      <section class="slide" data-title="Mental Model">
+        <div>
+          <div class="slide-kicker">02 / Mental Model &amp; Crate Layout</div>
+          <h2>You never have to read <code>proofs/</code> to trust a crate.</h2>
+          <p>AnTT mechanically checks every proof. Auditing a crate means reading only its contracts, <code>specs/</code>, and <code>BUILD.bazel</code>.</p>
+          <pre><code>my_crate/
+├── BUILD.bazel   # rattle_library + any allowed axioms
+├── src/          # Rattle code + contracts (.rt)
+├── specs/        # Math definitions in AnTT (.antt)
+├── proofs/       # Proofs discharging compiler goals
+└── lemmas/       # Reusable proofs for other crates</code></pre>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute professor snake with glasses">
+              <path d="M44 156 C36 126, 162 126, 152 156 C144 176, 54 176, 44 156 Z" fill="#5e8a78" stroke="#234036" stroke-width="4"/>
+              <ellipse cx="164" cy="146" rx="7" ry="5" fill="#e5c16c" stroke="#234036" stroke-width="3"/>
+              <ellipse cx="174" cy="138" rx="6" ry="4.5" fill="#d9a441" stroke="#234036" stroke-width="3"/>
+              <path d="M98 128 C98 96, 98 78, 100 66" stroke="#72a38f" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="100" cy="68" rx="34" ry="25" fill="#82b8a2" stroke="#234036" stroke-width="4"/>
+              <!-- Grad cap -->
+              <polygon points="100,26 136,40 100,52 64,40" fill="#292524" stroke="#d9a441" stroke-width="2.5"/>
+              <line x1="130" y1="42" x2="134" y2="58" stroke="#d9a441" stroke-width="3"/>
+              <circle cx="134" cy="60" r="3.5" fill="#d9a441"/>
+              <!-- Round glasses -->
+              <circle cx="85" cy="66" r="10" fill="#fff" stroke="#292524" stroke-width="3"/>
+              <circle cx="115" cy="66" r="10" fill="#fff" stroke="#292524" stroke-width="3"/>
+              <line x1="95" y1="66" x2="105" y2="66" stroke="#292524" stroke-width="3"/>
+              <circle cx="85" cy="66" r="4" fill="#1c1917"/><circle cx="115" cy="66" r="4" fill="#1c1917"/>
+              <path d="M93 78 Q100 84 107 78" stroke="#234036" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="cute-snake-caption">Professor Rattle: Audit specs, not proofs</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: TWO DIALECTS -->
+      <section class="slide" data-title="Dialects & Operators">
+        <div>
+          <div class="slide-kicker">03 / Two Dialects &amp; Operator Obligations</div>
+          <h2>Plain Rattle turns runtime panics into compile-time goals.</h2>
+          <ul>
+            <li><strong>Rust dialect</strong> (<code>#![dialect(Rust)]</code> / <code>.rs</code>): overflows &amp; OOB panic at runtime; IO allowed by default.</li>
+            <li><strong>Plain Rattle</strong> (<code>.rt</code>): zero hidden runtime checks. Every risky operator demands a proof:</li>
+          </ul>
+          <div class="pill-grid">
+            <div class="mini-pill"><strong>a + b, a - b, a * b</strong>Prove no overflow</div>
+            <div class="mini-pill"><strong>a / b, a % b</strong>Prove b != 0 &amp; no overflow</div>
+            <div class="mini-pill"><strong>a[i], &amp;a[i..j]</strong>Prove in bounds (+ UTF-8)</div>
+            <div class="mini-pill"><strong>n as u8 / f64 math</strong>Prove fits / not NaN</div>
+          </div>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute guard snake with shield">
+              <path d="M40 156 C32 126, 158 126, 150 156 C142 176, 50 176, 40 156 Z" fill="#b47b45" stroke="#4a2c12" stroke-width="4"/>
+              <ellipse cx="162" cy="146" rx="7" ry="5" fill="#e5c16c" stroke="#4a2c12" stroke-width="3"/>
+              <ellipse cx="172" cy="138" rx="6" ry="4.5" fill="#d9a441" stroke="#4a2c12" stroke-width="3"/>
+              <path d="M88 128 C88 94, 88 78, 90 66" stroke="#c98e55" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="90" cy="66" rx="33" ry="25" fill="#d49c64" stroke="#4a2c12" stroke-width="4"/>
+              <circle cx="77" cy="63" r="6" fill="#1c1917"/><circle cx="79" cy="61" r="2" fill="#fff"/>
+              <circle cx="103" cy="63" r="6" fill="#1c1917"/><circle cx="105" cy="61" r="2" fill="#fff"/>
+              <path d="M83 76 Q90 82 97 76" stroke="#4a2c12" stroke-width="3" stroke-linecap="round"/>
+              <!-- Shield -->
+              <path d="M138 66 L172 74 V104 C172 122 155 132 155 132 C155 132 138 122 138 104 Z" fill="#f59e0b" stroke="#4a2c12" stroke-width="3.5"/>
+              <path d="M148 98 L154 105 L164 90" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="cute-snake-caption">No overflow slips past the bounds guard</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: CONTRACTS -->
+      <section class="slide layout-wide" data-title="Contracts">
+        <div>
+          <div class="slide-kicker">04 / Contracts &amp; Effect Attributes</div>
+          <h2>State the math once on the function signature.</h2>
+          <pre><code>#[total] // never panics AND always terminates (no blocking IO)
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}
+
+// Borrowing: .now for &amp;T, .old and .new for &amp;mut T
+pub fn push(&amp;mut self, value: T)
+    ensures { self.new ≡ self.old ++ [ value ] }</code></pre>
+          <p style="margin-top:12px">Logic symbols in AnTT: <code>≡</code> equals · <code>×</code> and · <code>⊎</code> or · <code>→</code> implies · <code>ℕ</code> / <code>ℤ</code> numbers.</p>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute snake reading a contract scroll">
+              <path d="M44 156 C38 126, 158 126, 150 156 C142 176, 52 176, 44 156 Z" fill="#6b8f5e" stroke="#2f4a27" stroke-width="4"/>
+              <path d="M96 128 C96 94, 96 76, 98 64" stroke="#7da36e" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="98" cy="64" rx="32" ry="24" fill="#8bb57a" stroke="#2f4a27" stroke-width="4"/>
+              <circle cx="85" cy="61" r="5.5" fill="#1c1917"/><circle cx="87" cy="59" r="2" fill="#fff"/>
+              <circle cx="111" cy="61" r="5.5" fill="#1c1917"/><circle cx="113" cy="59" r="2" fill="#fff"/>
+              <path d="M91 74 Q98 80 105 74" stroke="#2f4a27" stroke-width="3" stroke-linecap="round"/>
+              <!-- Scroll -->
+              <rect x="52" y="102" width="96" height="40" rx="6" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
+              <line x1="66" y1="115" x2="134" y2="115" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+              <line x1="66" y1="127" x2="118" y2="127" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="cute-snake-caption">requires { P } · ensures { Q }</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: ANTT PROOFS -->
+      <section class="slide layout-wide" data-title="AnTT Proofs">
+        <div>
+          <div class="slide-kicker">05 / Discharging Goals in AnTT</div>
+          <h2>Proving a function is just filling in a struct.</h2>
+          <pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub max {𝓁} : needs.max-needs {𝓁}
+max = record {
+    returns = λ known. elim known.if-x-y.branch [
+        inl way ↦ grind_qf
+      | inr way ↦ grind_qf
+    ]
+}</code></pre>
+          <ul>
+            <li>Drop <code>?</code> anywhere to print the exact open goal and every fact in <code>known</code>.</li>
+            <li>Use <code>prove! { ... };</code> inside Rattle code to checkpoint a fact once for later goals.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute judge snake with gavel">
+              <path d="M44 156 C36 126, 158 126, 150 156 C142 176, 52 176, 44 156 Z" fill="#6366f1" stroke="#312e81" stroke-width="4"/>
+              <path d="M92 128 C92 94, 92 78, 94 66" stroke="#818cf8" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="94" cy="66" rx="33" ry="25" fill="#a5b4fc" stroke="#312e81" stroke-width="4"/>
+              <!-- Cute wig curls -->
+              <circle cx="64" cy="54" r="9" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/>
+              <circle cx="78" cy="40" r="10" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/>
+              <circle cx="94" cy="37" r="10" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/>
+              <circle cx="110" cy="40" r="10" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/>
+              <circle cx="124" cy="54" r="9" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/>
+              <circle cx="82" cy="66" r="5.5" fill="#1c1917"/><circle cx="106" cy="66" r="5.5" fill="#1c1917"/>
+              <path d="M88 77 Q94 82 100 77" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
+              <!-- Gavel -->
+              <line x1="138" y1="118" x2="168" y2="88" stroke="#92400e" stroke-width="6" stroke-linecap="round"/>
+              <rect x="152" y="72" width="28" height="14" rx="3" transform="rotate(45 166 79)" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+            </svg>
+            <div class="cute-snake-caption">Judge AnTT: Q.E.D. or build fails</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: GHOST & MODELS -->
+      <section class="slide layout-wide" data-title="Ghost Invariants">
+        <div>
+          <div class="slide-kicker">06 / Types as Proofs</div>
+          <h2><code>ghost</code> invariants: forever true, 0 bytes at runtime.</h2>
+          <pre><code>pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}</code></pre>
+          <p style="margin-top:12px">Anyone creating an <code>Even</code> must prove <code>n % 2 ≡ 0</code>; anyone receiving an <code>Even</code> gets it for free.</p>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute translucent ghost rattlesnake">
+              <path d="M52 152 Q52 54 100 54 Q148 54 148 152 Q136 138 124 152 Q112 138 100 152 Q88 138 76 152 Q64 138 52 152 Z" fill="#e2e8f0" fill-opacity="0.88" stroke="#94a3b8" stroke-width="3.5"/>
+              <circle cx="84" cy="96" r="7" fill="#0f172a"/><circle cx="86" cy="94" r="2.2" fill="#fff"/>
+              <circle cx="116" cy="96" r="7" fill="#0f172a"/><circle cx="118" cy="94" r="2.2" fill="#fff"/>
+              <ellipse cx="72" cy="108" rx="6" ry="3.5" fill="#fda4af" opacity="0.8"/>
+              <ellipse cx="128" cy="108" rx="6" ry="3.5" fill="#fda4af" opacity="0.8"/>
+              <path d="M94 110 Q100 116 106 110" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M100 114 L100 124 L96 128 M100 124 L104 128" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Floating ghost rattle -->
+              <ellipse cx="158" cy="126" rx="7" ry="5" fill="#cbd5e1" opacity="0.85" stroke="#94a3b8" stroke-width="2.5"/>
+              <ellipse cx="168" cy="118" rx="6" ry="4" fill="#cbd5e1" opacity="0.65" stroke="#94a3b8" stroke-width="2.5"/>
+            </svg>
+            <div class="cute-snake-caption">Boo! Erased completely before codegen (0 bytes)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: AGENTIC PROOF LOOP -->
+      <section class="slide" data-title="Agentic Proof Loop">
+        <div>
+          <div class="slide-kicker">07 / How People Actually Write Rattle</div>
+          <h2>You write the spec. Agents grind the proof. AnTT decides.</h2>
+          <ul>
+            <li><strong>Step 1 (Human):</strong> Write the <code>specs/</code> and <code>requires</code> / <code>ensures</code> contract.</li>
+            <li><strong>Step 2 (Agent):</strong> Claude + <code>antt-mcp</code> or <code>proofloop</code> iterates against compiler goals &amp; <code>?</code> holes.</li>
+            <li><strong>Step 3 (Kernel):</strong> Merge only when AnTT verifies with <strong>zero unexpected axioms</strong>.</li>
+          </ul>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute robot agent rattlesnake">
+              <path d="M44 156 C36 126, 158 126, 150 156 C142 176, 52 176, 44 156 Z" fill="#14b8a6" stroke="#115e59" stroke-width="4"/>
+              <path d="M98 128 C98 94, 98 78, 100 66" stroke="#2dd4bf" stroke-width="24" stroke-linecap="round"/>
+              <rect x="66" y="42" width="68" height="48" rx="16" fill="#5eead4" stroke="#115e59" stroke-width="4"/>
+              <!-- Antenna -->
+              <line x1="100" y1="42" x2="100" y2="24" stroke="#115e59" stroke-width="4"/>
+              <circle cx="100" cy="20" r="6" fill="#f59e0b" stroke="#115e59" stroke-width="2.5"/>
+              <!-- Visor eyes -->
+              <rect x="76" y="56" width="48" height="18" rx="7" fill="#0f172a"/>
+              <circle cx="90" cy="65" r="4.5" fill="#38bdf8"/>
+              <circle cx="110" cy="65" r="4.5" fill="#38bdf8"/>
+              <path d="M92 81 Q100 86 108 81" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="cute-snake-caption">Agentic Proof Loop (proofloop + antt-mcp)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: POP QUIZ 1 & 2 -->
+      <section class="slide layout-wide quiz-slide" data-title="Pop Quiz 1-2">
+        <div>
+          <div class="slide-kicker">08 / Audience Pop Quiz (Part 1 of 3)</div>
+          <h2>Hands up! Press <code>R</code> to reveal.</h2>
+          <div class="quiz-box">
+            <div class="quiz-q">Q1. What happens when you write <code>a + b</code> on two <code>u8</code>s in plain Rattle?</div>
+            <div class="quiz-opts">A) Wraps mod 256 &nbsp;·&nbsp; B) Panics at runtime &nbsp;·&nbsp; C) Compile-time proof goal</div>
+            <div class="quiz-answer"><strong>✓ C — Compile-time proof goal.</strong> You prove <code>a + b &lt; 256</code> at compile time (or call <code>wrapping_add</code>).</div>
+          </div>
+          <div class="quiz-box">
+            <div class="quiz-q">Q2. How much runtime memory overhead does a <code>ghost</code> field add?</div>
+            <div class="quiz-opts">A) 1 byte &nbsp;·&nbsp; B) 8-byte pointer &nbsp;·&nbsp; C) Zero bytes</div>
+            <div class="quiz-answer"><strong>✓ C — Zero bytes.</strong> Contracts, <code>specs/</code>, <code>proofs/</code>, and <code>ghost</code> fields are completely erased before codegen.</div>
+          </div>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute quizmaster snake">
+              <path d="M44 156 C36 126, 158 126, 150 156 C142 176, 52 176, 44 156 Z" fill="#f59e0b" stroke="#78350f" stroke-width="4"/>
+              <path d="M98 128 C98 94, 98 78, 100 66" stroke="#fbbf24" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="100" cy="68" rx="33" ry="25" fill="#fcd34d" stroke="#78350f" stroke-width="4"/>
+              <circle cx="87" cy="65" r="6" fill="#1c1917"/><circle cx="89" cy="63" r="2" fill="#fff"/>
+              <circle cx="113" cy="65" r="6" fill="#1c1917"/><circle cx="115" cy="63" r="2" fill="#fff"/>
+              <path d="M93 78 Q100 84 107 78" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+              <text x="142" y="54" font-family="Georgia, serif" font-size="42" font-weight="bold" fill="#d97706">?</text>
+            </svg>
+            <div class="cute-snake-caption">Quizmaster Snake wants a show of hands!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: POP QUIZ 3 & 4 -->
+      <section class="slide layout-wide quiz-slide" data-title="Pop Quiz 3-4">
+        <div>
+          <div class="slide-kicker">08 / Audience Pop Quiz (Part 2 of 3)</div>
+          <h2>Two tricky ones — press <code>R</code> to reveal.</h2>
+          <div class="quiz-box">
+            <div class="quiz-q">Q3. Can a <code>#[total]</code> function call <code>println!</code>?</div>
+            <div class="quiz-opts">A) Yes &nbsp;·&nbsp; B) Debug mode only &nbsp;·&nbsp; C) No</div>
+            <div class="quiz-answer"><strong>✓ C — No.</strong> Syscalls can block; <code>#[total]</code> guarantees termination, so IO requires <code>#[unconfined]</code>.</div>
+          </div>
+          <div class="quiz-box">
+            <div class="quiz-q">Q4. When auditing a verified crate, which files do you actually have to read?</div>
+            <div class="quiz-opts">A) All of <code>proofs/</code> &nbsp;·&nbsp; B) Contracts, <code>specs/</code>, &amp; <code>BUILD.bazel</code> &nbsp;·&nbsp; C) x86 assembly</div>
+            <div class="quiz-answer"><strong>✓ B — Contracts, <code>specs/</code>, and <code>BUILD.bazel</code>.</strong> AnTT checks <code>proofs/</code>; you only inspect the spec &amp; axioms.</div>
+          </div>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute detective snake with magnifying glass">
+              <path d="M44 156 C36 126, 158 126, 150 156 C142 176, 52 176, 44 156 Z" fill="#6b8f5e" stroke="#2f4a27" stroke-width="4"/>
+              <path d="M90 128 C90 94, 90 78, 92 66" stroke="#7da36e" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="92" cy="68" rx="32" ry="24" fill="#8bb57a" stroke="#2f4a27" stroke-width="4"/>
+              <circle cx="80" cy="65" r="5.5" fill="#1c1917"/><circle cx="104" cy="65" r="5.5" fill="#1c1917"/>
+              <path d="M86 78 Q92 83 98 78" stroke="#2f4a27" stroke-width="3" stroke-linecap="round"/>
+              <!-- Magnifying glass -->
+              <circle cx="148" cy="74" r="20" fill="#e0f2fe" fill-opacity="0.55" stroke="#475569" stroke-width="4"/>
+              <line x1="162" y1="88" x2="180" y2="108" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+            <div class="cute-snake-caption">Detective Snake checks BUILD.bazel for axioms</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: POP QUIZ 5, 6 & 7 -->
+      <section class="slide layout-wide quiz-slide" data-title="Pop Quiz 5-7">
+        <div>
+          <div class="slide-kicker">08 / Audience Pop Quiz (Lightning Round)</div>
+          <h2>Final round — press <code>R</code> to reveal.</h2>
+          <div class="quiz-box">
+            <div class="quiz-q">Q5. On <code>&amp;mut self</code>, what do <code>self.old</code> and <code>self.new</code> mean?</div>
+            <div class="quiz-answer"><strong>✓ Value on entry vs. value when the borrow ends.</strong> (Immutable <code>&amp;T</code> uses <code>x.now</code>.)</div>
+          </div>
+          <div class="quiz-box">
+            <div class="quiz-q">Q6. Why does <code>(a + b) / 2</code> fail for <code>u8</code>, while <code>a + (b - a) / 2</code> (with <code>a ≤ b</code>) passes?</div>
+            <div class="quiz-answer"><strong>✓ <code>a + b</code> overflows 255</strong> when e.g. <code>a = 200, b = 200</code>; subtracting first stays in <code>0..=255</code>.</div>
+          </div>
+          <div class="quiz-box">
+            <div class="quiz-q">Q7. What happens when you drop a <code>?</code> in an AnTT proof file?</div>
+            <div class="quiz-answer"><strong>✓ Prints the exact open goal and every known fact in <code>known</code>.</strong></div>
+          </div>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute math snake">
+              <path d="M44 156 C36 126, 158 126, 150 156 C142 176, 52 176, 44 156 Z" fill="#ec4899" stroke="#831843" stroke-width="4"/>
+              <path d="M98 128 C98 94, 98 78, 100 66" stroke="#f472b6" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="100" cy="68" rx="33" ry="25" fill="#f9a8d4" stroke="#831843" stroke-width="4"/>
+              <circle cx="87" cy="65" r="5.5" fill="#1c1917"/><circle cx="113" cy="65" r="5.5" fill="#1c1917"/>
+              <path d="M93 78 Q100 84 107 78" stroke="#831843" stroke-width="3" stroke-linecap="round"/>
+              <text x="30" y="54" font-family="Georgia, serif" font-size="28" fill="#d9a441">ℕ</text>
+              <text x="148" y="56" font-family="Georgia, serif" font-size="28" fill="#d9a441">≡</text>
+            </svg>
+            <div class="cute-snake-caption">No u8 overflow on our watch!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: ECOSYSTEM -->
+      <section class="slide" data-title="Ecosystem">
+        <div>
+          <div class="slide-kicker">09 / Community Ecosystem</div>
+          <h2>24+ projects already shipping on rattle.skin</h2>
+          <div class="pill-grid">
+            <div class="mini-pill"><strong>Ports &amp; DX</strong><code>punnerud/rattle</code>, <code>rattle-mac</code>, <code>rattle-fmt</code>, <code>rattle-vscode</code></div>
+            <div class="mini-pill"><strong>Assurance &amp; Agents</strong><code>proofloop</code>, <code>rattle-kit</code>, <code>rattle-smith</code>, <code>antt-mcp</code></div>
+            <div class="mini-pill"><strong>Verified Systems</strong><code>hognose</code> (browser), <code>ratwc</code>, <code>ratgrep</code>, <code>textcheck</code>, <code>Rattle-Fang</code></div>
+            <div class="mini-pill"><strong>Open Gaps Tonight</strong>LSP / Tree-sitter, JSON/TLS/JWT parsers, C/Rust FFI, RattleBench</div>
+          </div>
+        </div>
+        <div class="slide-art">
+          <div class="cute-snake-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Cute builder snake with hard hat">
+              <path d="M44 156 C36 126, 158 126, 150 156 C142 176, 52 176, 44 156 Z" fill="#6b8f5e" stroke="#2f4a27" stroke-width="4"/>
+              <path d="M98 128 C98 94, 98 78, 100 66" stroke="#7da36e" stroke-width="24" stroke-linecap="round"/>
+              <ellipse cx="100" cy="70" rx="33" ry="24" fill="#8bb57a" stroke="#2f4a27" stroke-width="4"/>
+              <!-- Hard hat -->
+              <path d="M68 56 C68 32, 132 32, 132 56 Z" fill="#facc15" stroke="#854d0e" stroke-width="3.5"/>
+              <rect x="62" y="53" width="76" height="8" rx="4" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+              <circle cx="87" cy="70" r="5.5" fill="#1c1917"/><circle cx="113" cy="70" r="5.5" fill="#1c1917"/>
+              <path d="M93 82 Q100 88 107 82" stroke="#2f4a27" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="cute-snake-caption">Builders shipping verified systems in Rattle</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: PROOF JAM CTA -->
+      <section class="slide" data-title="Proof Jam">
+        <div>
+          <div class="slide-kicker">10 / Let’s Build!</div>
+          <h2>Time for Lightning Talks &amp; the Proof Jam</h2>
+          <pre><code># 1. Install on Apple Silicon (~1s builds)
+brew install saadfikri/tap/rattle-mac
+rattle-mac doctor
+
+# 2. Follow the course &amp; exercises
+https://rattle.skin/learn
+
+# 3. Join async community discussions
+https://github.com/opencolin/rattleskin-site/discussions</code></pre>
+        </div>
+        <div class="slide-art">
+          <div class="engraving-frame" style="max-width:300px">
+            <img src="/hero-engraving.jpg" alt="The American Rattle Snake, 1782 engraving" />
+          </div>
+          <div class="cute-snake-caption" style="font-size:13px;color:var(--accent)">rattle.skin · contributors · learn · discussions</div>
+        </div>
+      </section>
+    </main>
+
+    <div class="deck-hint">← / → or Space to navigate · R to reveal quiz · S to shed theme · F fullscreen</div>
+    <div class="deck-progress"><div class="deck-progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <script>
+    (function initSlides() {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("slide-counter");
+      const fill = document.getElementById("progress-fill");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnReveal = document.getElementById("btn-reveal");
+      const btnFs = document.getElementById("btn-fs");
+      const shedBtn = document.getElementById("shed-theme-btn");
+
+      let idx = 0;
+      const hashNum = parseInt(location.hash.replace("#", ""), 10);
+      if (hashNum >= 1 && hashNum <= slides.length) idx = hashNum - 1;
+
+      function render() {
+        slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+        const num = String(idx + 1).padStart(2, "0");
+        const total = String(slides.length).padStart(2, "0");
+        counter.textContent = `${num} / ${total}`;
+        fill.style.width = `${((idx + 1) / slides.length) * 100}%`;
+        const isQuiz = slides[idx].classList.contains("quiz-slide");
+        btnReveal.hidden = !isQuiz;
+        btnReveal.textContent = slides[idx].classList.contains("revealed") ? "Hide Answer (R)" : "Reveal Answer (R)";
+        history.replaceState(null, "", `#${idx + 1}`);
+      }
+
+      const next = () => { if (idx < slides.length - 1) { idx++; render(); } };
+      const prev = () => { if (idx > 0) { idx--; render(); } };
+      const toggleReveal = () => {
+        if (!slides[idx].classList.contains("quiz-slide")) return;
+        slides[idx].classList.toggle("revealed");
+        render();
+      };
+
+      const html = document.documentElement;
+      if (localStorage.getItem("rattleskin-theme") === "parchment") {
+        html.setAttribute("data-theme", "parchment");
+      }
+      const toggleTheme = () => {
+        const isP = html.getAttribute("data-theme") === "parchment";
+        if (isP) {
+          html.removeAttribute("data-theme");
+          localStorage.setItem("rattleskin-theme", "obsidian");
+        } else {
+          html.setAttribute("data-theme", "parchment");
+          localStorage.setItem("rattleskin-theme", "parchment");
+        }
+      };
+
+      const toggleFs = () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+
+      btnNext.addEventListener("click", next);
+      btnPrev.addEventListener("click", prev);
+      btnReveal.addEventListener("click", toggleReveal);
+      shedBtn.addEventListener("click", toggleTheme);
+      btnFs.addEventListener("click", toggleFs);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === "r" || e.key === "R") { toggleReveal(); }
+        else if (e.key === "s" || e.key === "S") { toggleTheme(); }
+        else if (e.key === "f" || e.key === "F") { toggleFs(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
