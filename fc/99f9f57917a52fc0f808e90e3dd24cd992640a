@@ -1,0 +1,19 @@
+public/learn.html
+  s_75b3f378e71be3::t_68dc4fa6ef6e02 74,373-449
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fc99f9f57917a52fc0f808e90e3dd24cd992640a",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
