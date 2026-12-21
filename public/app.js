@@ -9,7 +9,7 @@ const initialLang = SUPPORTED.includes(urlLang)
 
 const state = {
   lang: initialLang,
-  kind: "all",
+  kind: ["pr", "issue"].includes(new URLSearchParams(location.search).get("kind") || "") ? new URLSearchParams(location.search).get("kind") : "all",
   repo: "",
   q: "",
   translateTitles: true,
@@ -563,3 +563,9 @@ shedBtn?.addEventListener("click", () => {
   localStorage.setItem("rattleskin_theme", next);
   applyTheme(next);
 });
+
+if (state.kind !== "all") {
+  document.querySelectorAll(".seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.kind === state.kind);
+  });
+}

@@ -72,7 +72,18 @@ CREATE TABLE IF NOT EXISTS subscribers (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS translations (
+
+  CREATE TABLE IF NOT EXISTS digest_history (
+    digest_date TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    summary_text TEXT NOT NULL,
+    open_prs INTEGER NOT NULL DEFAULT 0,
+    open_issues INTEGER NOT NULL DEFAULT 0,
+    repos_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS translations (
   text_hash TEXT NOT NULL,
   source_lang TEXT NOT NULL,
   target_lang TEXT NOT NULL,
