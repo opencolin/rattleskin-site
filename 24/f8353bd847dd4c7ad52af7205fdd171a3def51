@@ -1,0 +1,23 @@
+docs/speaker-invites.md
+  s_75b3f378e71be3::t_d2614803063a25 1-165
+public/i18n.js
+  s_75b3f378e71be3::t_f3ed9f65ac6827 68
+public/index.html
+  s_75b3f378e71be3::t_1385dec231cbc6 144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "24f8353bd847dd4c7ad52af7205fdd171a3def51",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
