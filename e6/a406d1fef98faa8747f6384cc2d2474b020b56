@@ -1,0 +1,81 @@
+public/contributors.css
+  s_75b3f378e71be3::t_ab324c0e92789a 1-168,178-189
+  s_75b3f378e71be3::t_f8918560adf989 169-177
+src/digest.ts
+  s_75b3f378e71be3::t_e3344f108bd16e 3-8,10,13,23-24,26-33,35-38,43,45,47,49,54,56,58,60,64,66,68,71-72,94-95,97
+public/app.js
+  s_75b3f378e71be3::t_b71df03e9ab75c 363,367,371-381,383,436-443
+  s_75b3f378e71be3::t_82159a739a809e 637,673-687
+public/contributors.html
+  s_75b3f378e71be3::t_24f7e61ac70c4f 1-38,40-50,52-53,55-78
+  s_75b3f378e71be3::t_d6c0199dc12524 39,51,54
+src/digest.test.ts
+  s_75b3f378e71be3::t_6dec15bc98045d 1-59
+src/server.ts
+  s_75b3f378e71be3::t_4c771d6978bc3d 5,224-227,486-488
+  s_75b3f378e71be3::t_90e82d8b890f28 6,412,414-417,422-430,433,436,438-441,447-453,459,468
+  s_ed641e84de5421::t_9f61faf8f131a1 8,69,79,199
+public/styles.css
+  s_75b3f378e71be3::t_b3993ac78b73a4 324,329-330
+  s_75b3f378e71be3::t_fd78aec2e4cc95 331,850,855,861,869,1473-1476,1493,1514,1529,1534,1540,1546
+  s_75b3f378e71be3::t_bdb4807e7f25d4 843,860,1483-1492,1545
+  s_75b3f378e71be3::t_7b25d951ec848b 332,842,844-847,851-852,854,857-859,866-868,1510-1513,1515-1528,1530-1533,1535-1539,1541-1544,1547-1562
+README.md
+  s_75b3f378e71be3::t_2685d3e19fd22a 12,46
+  s_75b3f378e71be3::t_5adf2812118063 10,13,33-39,51-52
+public/index.html
+  s_75b3f378e71be3::t_2293292a1887b9 30,56
+  s_75b3f378e71be3::t_4374b90024203e 68,147-148,155-158,160-163,313,347,353-355,357,362-376,464
+src/db.ts
+  s_75b3f378e71be3::t_00167fdd595bf4 67-72
+  s_75b3f378e71be3::t_3ada41e94963cf 249-542,546
+src/digest-cli.ts
+  s_75b3f378e71be3::t_8d280f2b83f261 2,5-10,12-15,18-19
+src/leaderboard.test.ts
+  s_75b3f378e71be3::t_bc17991be33403 1-101
+src/github.ts
+  s_75b3f378e71be3::t_0b276403c87d85 18-55
+public/i18n.js
+  s_75b3f378e71be3::t_2460e400a90d7b 45,57-64,92,101,139,151-158,186,195,233,245-252,280,289,327,339-346,374,421,433-435,437-440,468
+  s_75b3f378e71be3::t_f16da00a23160f 6,100,194,288,382
+src/leaderboard.ts
+  s_75b3f378e71be3::t_617bac5ef8342e 138-139,155
+  s_75b3f378e71be3::t_b6595e500d7543 1-137,140-154,156-158
+public/contributors.js
+  s_75b3f378e71be3::t_79bc70aa70c5e2 36-41,47,60
+  s_75b3f378e71be3::t_a3194b47cca111 1-35,42-46,48-59,61-113
+.env.example
+  s_75b3f378e71be3::t_ccde522611707f 6
+docs/speaker-invites.md
+  s_75b3f378e71be3::t_538b5c643828d6 5,44,58,72,86,102,118,134,146,162
+src/meetup-attendees.json
+  s_75b3f378e71be3::t_453d763ba15907 1-232
+src/spam.ts
+  s_75b3f378e71be3::t_a075da121cb37f 24-30
+src/translate.ts
+  s_75b3f378e71be3::t_6bb8c072f8b7f7 31-60,119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e6a406d1fef98faa8747f6384cc2d2474b020b56",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    },
+    "s_ed641e84de5421": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_ed641e84de5421",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
