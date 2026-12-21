@@ -73,6 +73,12 @@ function renderOverview() {
   const data = state.overview;
   if (!data) return;
 
+  const totalStars = (data.repos || []).reduce((acc, r) => acc + (Number(r.stars) || 0), 0);
+  const totalForks = (data.repos || []).reduce((acc, r) => acc + (Number(r.forks) || 0), 0);
+  const elStars = document.getElementById("stat-stars");
+  const elForks = document.getElementById("stat-forks");
+  if (elStars) elStars.textContent = totalStars.toLocaleString();
+  if (elForks) elForks.textContent = totalForks.toLocaleString();
   document.getElementById("stat-repos").textContent = data.counts.repos;
   document.getElementById("stat-prs").textContent = data.counts.openPrs;
   document.getElementById("stat-issues").textContent = data.counts.openIssues;

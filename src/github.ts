@@ -74,6 +74,7 @@ export async function fetchRepoMetadata(fullName: string) {
     description: string | null;
     html_url: string;
     stargazers_count: number;
+    forks_count: number;
     open_issues_count: number;
     default_branch: string;
     language: string | null;
@@ -105,11 +106,13 @@ export async function syncRepo(fullName: string, force = false): Promise<SyncRes
       const meta = (await metaRes.json()) as any;
       db.prepare(`
         UPDATE watched_repos
-        SET description = COALESCE(NULLIF(?, ''), description), stars = ?, open_issues_count = ?, default_branch = ?, language = ?, html_url = ?
+        SET description = COALESCE(NULLIF(?, ''), description), stars = ?,
+          forks = ?, open_issues_count = ?, default_branch = ?, language = ?, html_url = ?
         WHERE full_name = ?
       `).run(
         meta.description || "",
         meta.stargazers_count ?? 0,
+          meta.forks_count ?? 0,
         meta.open_issues_count ?? 0,
         meta.default_branch || "main",
         meta.language || "",

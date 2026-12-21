@@ -219,3 +219,9 @@ export function seedIfEmpty() {
 }
 
 seedIfEmpty();
+
+try {
+  db.exec("ALTER TABLE watched_repos ADD COLUMN forks INTEGER NOT NULL DEFAULT 0");
+} catch {
+  // Column already exists
+}
