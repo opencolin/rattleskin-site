@@ -1,3 +1,4 @@
+import { isSpamItem } from "./spam";
 import { db } from "./db";
 
 export interface DigestData {

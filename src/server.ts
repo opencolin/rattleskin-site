@@ -142,11 +142,15 @@ const server = Bun.serve({
       const projects = db
         .query("SELECT * FROM projects ORDER BY featured DESC, created_at DESC")
         .all();
+      const allOpen = db
+        .query("SELECT kind, title, body, summary, author FROM github_items WHERE state = 'open'")
+        .all() as any[];
+      const cleanOpen = allOpen.filter((r) => !isSpamItem(r));
       const counts = {
         repos: repos.length,
         projects: projects.length,
-        openPrs: (db.query("SELECT COUNT(*) as c FROM github_items WHERE kind = 'pr' AND state = 'open'").get() as any).c,
-        openIssues: (db.query("SELECT COUNT(*) as c FROM github_items WHERE kind = 'issue' AND state = 'open'").get() as any).c,
+        openPrs: cleanOpen.filter((r) => r.kind === "pr").length,
+        openIssues: cleanOpen.filter((r) => r.kind === "issue").length,
         subscribers: (db.query("SELECT COUNT(*) as c FROM subscribers").get() as any).c,
       };
       return json({ counts, repos, projects });
@@ -185,7 +189,9 @@ const server = Bun.serve({
       params.push(limit);
 
       const rows = db.query(sql).all(...params) as any[];
-      const items = rows.map((r) => ({
+      const includeSpam = searchParams.get("include_spam") === "1";
+      const filteredRows = includeSpam ? rows : rows.filter((r) => !isSpamItem(r));
+      const items = filteredRows.map((r) => ({
         ...r,
         labels: (() => {
           try {
