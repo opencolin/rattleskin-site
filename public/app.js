@@ -575,3 +575,28 @@ if (state.kind !== "all") {
     b.classList.toggle("active", b.dataset.kind === state.kind);
   });
 }
+
+// Mobile navigation drawer
+(function initMobileMenu() {
+  const btn = document.getElementById("mobile-menu-btn");
+  const drawer = document.getElementById("mobile-nav-drawer");
+  if (!btn || !drawer) return;
+  const close = () => {
+    drawer.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  };
+  btn.addEventListener("click", () => {
+    const open = drawer.hidden;
+    drawer.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  drawer.querySelectorAll("a").forEach((el) => el.addEventListener("click", close));
+  const mobMcp = document.getElementById("mobile-open-mcp");
+  if (mobMcp) {
+    mobMcp.addEventListener("click", () => {
+      close();
+      const mcpBtn = document.getElementById("open-mcp-modal");
+      if (mcpBtn) mcpBtn.click();
+    });
+  }
+})();
