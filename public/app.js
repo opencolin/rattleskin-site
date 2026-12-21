@@ -207,9 +207,12 @@ async function translateVisibleTitles() {
     if (it.title && !langCache[it.title]) texts.push(it.title);
     if (it.summary && !langCache[it.summary]) texts.push(it.summary);
   }
-  const missing = Array.from(new Set(texts)).slice(0, 40);
+  const nonAscii = (str) => /[^\x00-\x7F]/.test(str);
+  const uniqueMissing = Array.from(new Set(texts)).filter((str) =>
+    state.lang === "en" ? nonAscii(str) : true
+  );
 
-  if (missing.length === 0) {
+  if (uniqueMissing.length === 0) {
     renderQueue();
     return;
   }
@@ -217,14 +220,17 @@ async function translateVisibleTitles() {
   btn.disabled = true;
   btn.textContent = t("queue.translating");
   try {
-    const res = await fetch("/api/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texts: missing, target: state.lang }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      Object.assign(langCache, data.translations || {});
+    for (let i = 0; i < uniqueMissing.length; i += 30) {
+      const chunk = uniqueMissing.slice(i, i + 30);
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texts: chunk, target: state.lang }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        Object.assign(langCache, data.translations || {});
+      }
     }
   } finally {
     btn.disabled = false;
@@ -538,4 +544,22 @@ document.getElementById("copy-mcp-url")?.addEventListener("click", async () => {
 document.getElementById("copy-mcp-config")?.addEventListener("click", async () => {
   await navigator.clipboard.writeText(mcpSnippet);
   document.getElementById("mcp-copy-msg").textContent = "Copied MCP JSON config.";
+});
+
+// --- Shed Theme Toggle (Obsidian Scale <-> Shed Parchment) ---
+const shedBtn = document.getElementById("shed-theme-btn");
+function applyTheme(theme) {
+  if (theme === "parchment") {
+    document.documentElement.setAttribute("data-theme", "parchment");
+    if (shedBtn) shedBtn.textContent = "Obsidian";
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    if (shedBtn) shedBtn.textContent = "Shed";
+  }
+}
+applyTheme(localStorage.getItem("rattleskin_theme") || "obsidian");
+shedBtn?.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "parchment" ? "obsidian" : "parchment";
+  localStorage.setItem("rattleskin_theme", next);
+  applyTheme(next);
 });
