@@ -65,7 +65,7 @@ window.RATTLESKIN_I18N = {
     "meetups.sub": "In-person and virtual sessions for systems engineers, formal-methods researchers, and agentic-verification builders.",
     "meetups.badge1": "MEETUP #01",
     "meetups.badge2": "ALAMO SQUARE (SF) + LIVESTREAM",
-    "meetups.badge3": "MON DEC 21 · 18:00 PST",
+    "meetups.badge3": "MON DEC 21 · 5:00–8:00 PM PST",
     "meetups.cardTitle": "Rattle Research & Development Meeting",
     "meetups.cardDesc": "A hands-on evening dissecting Rattle's MIR logic, AnTT's cubical tactics, and the verified AVX-512 zlib demo — followed by a live 60-minute Proof Jam where attendees pair with agents to close real AnTT goals.",
     "meetups.a1": "Doors, pizza, and pre-bootstrapped Rattle cloud sandboxes",
