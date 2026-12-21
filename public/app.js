@@ -551,7 +551,7 @@ const shedBtn = document.getElementById("shed-theme-btn");
 function applyTheme(theme) {
   if (theme === "parchment") {
     document.documentElement.setAttribute("data-theme", "parchment");
-    if (shedBtn) shedBtn.textContent = "Obsidian";
+    if (shedBtn) shedBtn.textContent = "Shed";
   } else {
     document.documentElement.removeAttribute("data-theme");
     if (shedBtn) shedBtn.textContent = "Shed";
