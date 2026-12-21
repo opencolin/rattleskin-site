@@ -21,6 +21,13 @@ const SPAM_PATTERNS: RegExp[] = [
   /free\s+(claude|api|token|crypto|airdrop|usdt)/i,
   /\b(telegram|whatsapp|wechat|vx|加微信|代充|卖号|出号)\b/i,
   /我学你这个语言我为什么不直接/i,
+  /ancient egyptian hieroglyphics|ultra super duper important/i,
+  /^thanos$|perfectly balanced, as all things should be/i,
+  /^no need\b|return an empty list/i,
+  /以文言文重譯|可選表面/i,
+  /^delete all code\b|please, stop this madness/i,
+  /shark bee|can rattle fix my nuke|uranium has rusted|claude fable|responsible compiler scaling/i,
+  /may there be no claude in the world/i,
 ];
 
 const TECH_SIGNAL =

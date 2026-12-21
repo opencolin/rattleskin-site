@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contributors — Rattleskin</title>
+  <meta name="description" content="See who is building the Rattle and AnTT ecosystem. Explore GitHub contributors and community projects on Rattleskin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/contributors.css" />
+  <script src="/contributors.js" defer></script>
+</head>
+<body class="leaderboard-page">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Rattleskin home">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 2L19 7L12 12L5 7L12 2Z" />
+          <path d="M12 8L19 13L12 18L5 13L12 8Z" />
+          <path d="M12 14L17 18L12 22L7 18L12 14Z" />
+        </svg>
+        <span>rattleskin<span class="brand-tld"> / rattle.skin</span></span>
+      </a>
+      <div class="header-right">
+        <button class="shed-btn" id="shed-theme-btn" type="button" aria-label="Toggle parchment theme" aria-pressed="false">Shed</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="leaderboard-intro">
+      <div class="wrap reveal">
+        <div class="eyebrow"><span class="leaderboard-diamond" aria-hidden="true">◈</span> Rattle &amp; AnTT / Community</div>
+        <h1>Contributors</h1>
+        <p class="hero-lead">Meet the people and projects building the Rattle ecosystem, from its upstream repository to community tools and experiments.</p>
+        <nav class="leaderboard-jumps" aria-label="On this page">
+          <a href="#people">Accounts <span aria-hidden="true">↓</span></a>
+          <a href="#projects">Projects <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <p class="leaderboard-status" id="leaderboard-status" role="status">Loading the leaderboard…</p>
+      <div class="leaderboard-grid stagger">
+        <section class="leaderboard-panel reveal" id="people" aria-labelledby="people-title">
+          <div class="leaderboard-panel-head">
+            <div class="section-kicker">01 / By GitHub commits</div>
+            <h2 id="people-title">Accounts <span class="leaderboard-total" id="people-count" hidden></span></h2>
+            <p>All-time commits attributed by GitHub across watched repositories. Listed project authors also receive credit.</p>
+          </div>
+          <ol class="leaderboard-list" id="people-list" role="list" aria-label="GitHub accounts ranked by commits"></ol>
+          <p class="leaderboard-empty" id="people-empty" hidden>No contributors have been recorded yet.</p>
+        </section>
+        <section class="leaderboard-panel reveal" id="projects" aria-labelledby="projects-title">
+          <div class="leaderboard-panel-head">
+            <div class="section-kicker">02 / By GitHub stars</div>
+            <h2 id="projects-title">Projects <span class="leaderboard-total" id="projects-count" hidden></span></h2>
+            <p>Watched repositories and directory listings. Projects without their own synced star count are listed without a rank.</p>
+          </div>
+          <ol class="leaderboard-list" id="projects-list" role="list" aria-label="Projects ranked by stars"></ol>
+          <p class="leaderboard-empty" id="projects-empty" hidden>No projects have been listed yet.</p>
+        </section>
+      </div>
+      <p class="leaderboard-note">These rankings reflect GitHub activity and stars, not project quality or proof strength. Anonymous commits and activity outside watched repositories aren’t counted.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a href="/">← Rattleskin home</a>
+      <a href="/#projects">Browse the project directory ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

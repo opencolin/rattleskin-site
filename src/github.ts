@@ -15,6 +15,44 @@ function githubHeaders(): Record<string, string> {
   return headers;
 }
 
+export interface GitHubContributor {
+  login: string;
+  contributions: number;
+}
+
+export class GitHubRateLimitError extends Error {}
+
+export async function fetchRepoContributors(fullName: string, signal: AbortSignal): Promise<GitHubContributor[] | null> {
+  const base = `${GITHUB_API}/repos/${fullName.split("/").map(encodeURIComponent).join("/")}`;
+  const options = { headers: githubHeaders(), signal };
+  const request = async (url: string) => {
+    const res = await fetch(url, options);
+    if (res.status === 429 || (res.status === 403 &&
+      (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.has("retry-after")))) {
+      throw new GitHubRateLimitError();
+    }
+    if (!res.ok) throw new Error(`GitHub returned ${res.status} for ${fullName}.`);
+    return res;
+  };
+
+  const metadata = await request(base);
+  if ((await metadata.json() as { private?: boolean }).private !== false) return null;
+
+  const contributors: GitHubContributor[] = [];
+  for (let page = 1; ; page++) {
+    const res = await request(`${base}/contributors?anon=false&per_page=100&page=${page}`);
+    if (res.status === 204) break;
+    const entries = await res.json() as (GitHubContributor & { type?: string })[];
+    for (const entry of entries) {
+      if (entry.type === "User" && entry.login && Number.isSafeInteger(entry.contributions) && entry.contributions > 0) {
+        contributors.push({ login: entry.login, contributions: entry.contributions });
+      }
+    }
+    if (!/\brel="next"/.test(res.headers.get("link") || "")) break;
+  }
+  return contributors;
+}
+
 function digestBody(raw: string | null | undefined): string {
   if (!raw) return "";
   const cleaned = raw

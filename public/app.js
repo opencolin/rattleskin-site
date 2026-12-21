@@ -360,26 +360,28 @@ document.getElementById("watch-repo-form").addEventListener("submit", async (e) 
 });
 
 // Subscribe Form
+const digestFrequency = document.getElementById("sub-frequency");
 document.getElementById("subscribe-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = document.getElementById("subscribe-msg");
-  const email = document.getElementById("sub-email").value.trim();
+  const email = document.getElementById("sub-email");
   msg.className = "form-msg";
   msg.textContent = "Subscribing...";
 
-  const res = await fetch("/api/subscribe", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
+  try {
+    const res = await fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.value.trim(), frequency: digestFrequency.value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not subscribe.");
+    msg.textContent = data.message;
+    email.value = "";
+  } catch (error) {
     msg.className = "form-msg error";
-    msg.textContent = data.error || "Could not subscribe.";
-    return;
+    msg.textContent = error.message || "Could not subscribe.";
   }
-  msg.textContent = data.message;
-  e.target.reset();
 });
 
 // Project Modal
@@ -431,10 +433,14 @@ document.getElementById("preview-digest-btn").addEventListener("click", async ()
   digestModal.classList.add("open");
   digestModal.setAttribute("aria-hidden", "false");
   const pre = document.getElementById("digest-preview-body");
-  pre.textContent = "Building today's digest...";
-  const res = await fetch("/api/digest/preview");
-  const data = await res.json();
-  pre.textContent = data.textSummary;
+  pre.textContent = "Building digest...";
+  try {
+    const res = await fetch(`/api/digest/preview?frequency=${encodeURIComponent(digestFrequency.value)}`);
+    if (!res.ok) throw new Error("Digest preview failed.");
+    pre.textContent = (await res.json()).textSummary;
+  } catch {
+    pre.textContent = "Could not load the digest preview.";
+  }
 });
 document.getElementById("close-digest-modal").addEventListener("click", () => {
   digestModal.classList.remove("open");
@@ -628,7 +634,7 @@ async function translateOverviewTexts() {
     if (!res.ok) return;
     const data = await res.json();
     const map = new Map();
-    toTranslate.forEach((src, i) => map.set(src, data.translations?.[i] || src));
+    toTranslate.forEach((src) => map.set(src, data.translations?.[src]?.translated || src));
     nodes.forEach((el, i) => {
       el.textContent = map.get(originals[i]) || originals[i];
     });
@@ -664,5 +670,20 @@ if (_origRenderProjects) {
     const data = await res.json();
     if (typeof data.approved === "number") elApp.textContent = data.approved.toLocaleString();
     if (typeof data.pending === "number") elPend.textContent = data.pending.toLocaleString();
+    const wrap = document.getElementById("meetup-attendees");
+    const stack = document.getElementById("meetup-avatar-stack");
+    if (wrap && stack && Array.isArray(data.attendees) && data.attendees.length) {
+      stack.innerHTML = data.attendees.map((a) => {
+        const label = [a.name, a.company].filter(Boolean).join(" · ");
+        const safeLabel = label.replace(/"/g, "&quot;");
+        if (a.github) {
+          const gh = encodeURIComponent(a.github);
+          return `<a class="meetup-avatar" href="https://github.com/${gh}" target="_blank" rel="noreferrer" title="${safeLabel} (@${gh})"><img src="https://avatars.githubusercontent.com/${gh}?s=72" alt="${safeLabel}" loading="lazy" width="32" height="32"></a>`;
+        }
+        const initials = (a.name || "?").split(/\s+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase();
+        return `<span class="meetup-avatar meetup-avatar-fallback" title="${safeLabel}">${initials}</span>`;
+      }).join("");
+      wrap.hidden = false;
+    }
   } catch {}
 })();

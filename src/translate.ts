@@ -28,6 +28,36 @@ function hashKey(text: string): string {
   return createHash("sha256").update(text).digest("hex").slice(0, 32);
 }
 
+const GOOGLE_CODE: Record<SupportedLang, string> = {
+  en: "en",
+  zh: "zh-CN",
+  ko: "ko",
+  pt: "pt",
+  ru: "ru",
+};
+
+async function translateViaGoogle(text: string, target: SupportedLang): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(GOOGLE_CODE[target])}&dt=t&q=${encodeURIComponent(text.slice(0, 900))}`;
+  const res = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; rattleskin/1.0)" },
+  });
+  if (!res.ok) throw new Error(`Google Translate HTTP ${res.status}`);
+  const data = (await res.json()) as any;
+  if (Array.isArray(data?.[0])) {
+    const joined = data[0].map((seg: any) => (Array.isArray(seg) ? seg[0] : "")).join("").trim();
+    if (joined) return joined;
+  }
+  throw new Error("Google Translate empty response");
+}
+
+async function translateText(text: string, source: SupportedLang, target: SupportedLang): Promise<string> {
+  try {
+    return await translateViaGoogle(text, target);
+  } catch {
+    return await translateViaMyMemory(text, source, target);
+  }
+}
+
 async function translateViaMyMemory(text: string, source: SupportedLang, target: SupportedLang): Promise<string> {
   const pair = `${MYMEMORY_CODE[source]}|${MYMEMORY_CODE[target]}`;
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${encodeURIComponent(pair)}`;
@@ -86,7 +116,7 @@ export async function translateBatch(
     await Promise.all(
       chunk.map(async ({ text, hash, source }) => {
         try {
-          const translated = await translateViaMyMemory(text, source, target);
+          const translated = await translateText(text, source, target);
           saveCache.run(hash, source, target, text, translated);
           out[text] = { translated, source, changed: translated !== text };
         } catch {

@@ -1,14 +1,21 @@
 import { syncAllRepos } from "./github";
-import { buildDailyDigest } from "./digest";
+import { buildDigest, isDigestFrequency } from "./digest";
 import { db } from "./db";
 
-// Standalone CLI suitable for cron: `0 14 * * * bun /path/to/src/digest-cli.ts`
+const [frequency = "daily", ...extra] = process.argv.slice(2);
+if (!isDigestFrequency(frequency) || extra.length) {
+  console.error("Usage: bun run digest [daily|weekly]");
+  process.exit(1);
+}
+
 await syncAllRepos(true);
-const digest = buildDailyDigest();
-const subscribers = db.query("SELECT email FROM subscribers").all() as { email: string }[];
+const digest = buildDigest(frequency);
+const subscribers = db.query<{ count: number }, [string]>(
+  "SELECT COUNT(*) AS count FROM subscribers WHERE frequency = ?",
+).get(frequency)!.count;
 
 console.log(digest.textSummary);
-console.log(`\n---\nReady to dispatch to ${subscribers.length} subscriber(s).`);
-if (process.env.RESEND_API_KEY && subscribers.length > 0) {
+console.log(`\n---\nReady to dispatch to ${subscribers} ${frequency} subscriber(s).`);
+if (process.env.RESEND_API_KEY && subscribers > 0) {
   console.log("RESEND_API_KEY detected — wire your verified sender domain here to dispatch live emails.");
 }

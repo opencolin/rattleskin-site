@@ -1,0 +1,189 @@
+.leaderboard-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.leaderboard-page main {
+  flex: 1;
+}
+
+.leaderboard-intro {
+  padding: clamp(44px, 8vw, 96px) 0 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.leaderboard-diamond {
+  color: var(--accent);
+}
+
+.leaderboard-intro h1 {
+  margin: 0 0 12px;
+  font: 400 clamp(56px, 9vw, 100px)/0.98 var(--font-serif);
+  letter-spacing: -0.03em;
+}
+
+.leaderboard-jumps {
+  display: flex;
+  gap: 24px;
+  font: 12px var(--font-mono);
+  color: var(--ink-dim);
+}
+
+.leaderboard-jumps span {
+  margin-left: 4px;
+  color: var(--accent);
+}
+
+.leaderboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 5vw, 56px);
+  margin-top: 40px;
+}
+
+.leaderboard-panel {
+  scroll-margin-top: 84px;
+}
+
+.leaderboard-panel-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.leaderboard-panel-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px;
+  font: 400 44px/1 var(--font-serif);
+}
+
+.leaderboard-total {
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 4px 8px;
+  color: var(--ink-dim);
+  font: 12px var(--font-mono);
+}
+
+.leaderboard-panel-head p,
+.leaderboard-note,
+.leaderboard-status,
+.leaderboard-empty {
+  color: var(--ink-dim);
+  font-size: 14px;
+}
+
+.leaderboard-panel-head p {
+  margin: 0;
+}
+
+.leaderboard-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.leaderboard-first {
+  background: linear-gradient(90deg, var(--accent-soft), transparent);
+}
+
+.leaderboard-rank,
+.leaderboard-metric {
+  font: 500 13px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-rank {
+  color: var(--ink-dim);
+}
+
+.leaderboard-first .leaderboard-rank {
+  color: var(--accent);
+}
+
+.leaderboard-metric {
+  text-align: right;
+}
+
+.leaderboard-unit {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-dim);
+  font: 11px var(--font-mono);
+}
+
+.leaderboard-details {
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-name {
+  font-weight: 600;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.leaderboard-page a:hover {
+  color: var(--accent);
+}
+
+.leaderboard-page a:focus-visible,
+.leaderboard-page button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.leaderboard-subtitle {
+  margin-top: 2px;
+  color: var(--ink-dim);
+  font-size: 13px;
+}
+
+.leaderboard-details .badge {
+  margin-top: 6px;
+  white-space: normal;
+}
+
+.leaderboard-status {
+  margin: 20px 0 0;
+}
+
+.leaderboard-status:not([hidden]) + .leaderboard-grid {
+  margin-top: 24px;
+}
+
+.leaderboard-note {
+  max-width: 72ch;
+  margin: 24px 0 48px;
+}
+
+.leaderboard-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .leaderboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.leaderboard-page) {
+    scroll-behavior: auto;
+  }
+}

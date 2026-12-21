@@ -64,6 +64,12 @@ CREATE TABLE IF NOT EXISTS projects (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS contributor_snapshots (
+  repo_full_name TEXT PRIMARY KEY REFERENCES watched_repos(full_name) ON DELETE CASCADE,
+  contributors_json TEXT NOT NULL,
+  synced_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS subscribers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,
@@ -240,9 +246,304 @@ export function seedIfEmpty() {
       0
     );
   }
+  db.exec(`
+    UPDATE watched_repos
+    SET description = (
+      SELECT p.tagline FROM projects p
+      WHERE LOWER(p.repo_url) = LOWER(watched_repos.html_url)
+      LIMIT 1
+    )
+    WHERE TRIM(COALESCE(description, '')) = ''
+      AND EXISTS (
+        SELECT 1 FROM projects p
+        WHERE LOWER(p.repo_url) = LOWER(watched_repos.html_url)
+          AND TRIM(COALESCE(p.tagline, '')) != ''
+      )
+  `);
+}
+
+
+const INVITED_COMMUNITY_PROJECTS: Array<{
+  repo: string;
+  lang: string;
+  stars: number;
+  name: string;
+  tagline: string;
+  description: string;
+  category: string;
+  proof_boundary: string;
+  proof_notes: string;
+  author_handle: string;
+  featured: number;
+}> = [
+  {
+    repo: "gersh/hognose",
+    lang: "Rattle",
+    stars: 0,
+    name: "hognose",
+    tagline: "A formally verified web browser written in Rattle (text-mode & graphical VNC)",
+    description: "Web browser in Rattle with machine-checked crash-freedom proofs across HTML, CSS, layout, URLs (IDN), HTTP, and character decoding — ruling out out-of-bounds access, overflow, and panics on every input, plus termination proofs on most crates.",
+    category: "Verified Systems",
+    proof_boundary: "AnTT Kernel Checked",
+    proof_notes: "Each crate touching untrusted network bytes fails build unless proofs check (no OOB, overflow, or panics; loop termination proved for most crates).",
+    author_handle: "gersh",
+    featured: 1,
+  },
+  {
+    repo: "punnerud/rattle",
+    lang: "Rust",
+    stars: 14,
+    name: "rattle-arm64-macos",
+    tagline: "Native ARM64 macOS (Apple Silicon) port of Anthropic's Rattle compiler",
+    description: "Community fork porting the Rattle compiler and toolchain to run natively on ARM64 macOS (Apple Silicon).",
+    category: "Compilers & VMs",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "WIP native ARM64 macOS port; targets Apple Silicon outside upstream's x86-64 Linux verified machine model.",
+    author_handle: "punnerud",
+    featured: 1,
+  },
+  {
+    repo: "saadfikri/rattle-mac",
+    lang: "Shell",
+    stars: 3,
+    name: "rattle-mac",
+    tagline: "Run Rattle on macOS Apple Silicon with pre-compiled stdlib and 1-second builds",
+    description: "Native ARM64 macOS distribution and Homebrew setup for Rattle featuring a pre-compiled stdlib for 1-second builds.",
+    category: "Toolchain",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "Packaging and distribution utility for macOS Apple Silicon; does not modify the AnTT proof kernel.",
+    author_handle: "saadfikri",
+    featured: 1,
+  },
+  {
+    repo: "bordumb/rattle-kit",
+    lang: "Rust",
+    stars: 1,
+    name: "rattle-kit",
+    tagline: "Assurance toolkit: automated TCB/axiom auditing and x86-run differential fuzzing",
+    description: "Assurance toolkit for anthropics/rattle providing automated TCB and axiom auditing, x86-run differential fuzzing, and a verified-core + attested-boundary demo.",
+    category: "Agent Tooling",
+    proof_boundary: "Spec Check Only",
+    proof_notes: "Audits trusted computing base boundaries, FFI axioms, and runs differential fuzzing against x86-run.",
+    author_handle: "bordumb",
+    featured: 1,
+  },
+  {
+    repo: "junxzm1990/rattle-smith",
+    lang: "Python",
+    stars: 1,
+    name: "rattle-smith",
+    tagline: "Csmith-style random program generator and differential test harness for Rattle",
+    description: "Fuzzer and differential test harness that generates random valid Rattle programs to catch compiler miscompilations and frontend bugs.",
+    category: "Agent Tooling",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "Differential compiler fuzzer used to surface real miscompilation bugs (such as #281) in rattlec.",
+    author_handle: "junxzm1990",
+    featured: 1,
+  },
+  {
+    repo: "hvckfy/Rattle-Fang",
+    lang: "Rattle",
+    stars: 1,
+    name: "Rattle-Fang",
+    tagline: "Gin-inspired web framework written in Rattle",
+    description: "Lightweight web framework for Rattle inspired by Go's Gin, exploring ergonomic HTTP routing and handlers in Rattle.",
+    category: "Verified Systems",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "Early-stage web framework in Rattle; HTTP socket/FFI boundary remains in the TCB.",
+    author_handle: "hvckfy",
+    featured: 0,
+  },
+  {
+    repo: "ChinmayBhattt/rattle-guide",
+    lang: "Markdown",
+    stars: 1,
+    name: "rattle-guide",
+    tagline: "Step-by-step Rattle & AnTT learning guide, diagrams, exercises, and starter template",
+    description: "Beginner-friendly documentation, architecture diagrams, hands-on exercises, and a starter template for learning Rattle and the AnTT proof assistant.",
+    category: "Toolchain",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "Educational guide, architecture diagrams, and starter template.",
+    author_handle: "ChinmayBhattt",
+    featured: 0,
+  },
+  {
+    repo: "punnerud/mpedb-rattle",
+    lang: "Rust",
+    stars: 0,
+    name: "mpedb-rattle",
+    tagline: "Proved Rattle kernels for mpedb on Apple Silicon",
+    description: "Formally verified Rattle compute kernels written for mpedb and tested on Apple Silicon.",
+    category: "Verified Systems",
+    proof_boundary: "AnTT Kernel Checked",
+    proof_notes: "Core kernels carry AnTT proofs; host integration and ARM64 execution remain in the TCB.",
+    author_handle: "punnerud",
+    featured: 0,
+  },
+  {
+    repo: "burkestar/rattle-docker",
+    lang: "Shell",
+    stars: 0,
+    name: "rattle-docker",
+    tagline: "Build and run Rattle & AnTT projects cleanly inside Docker",
+    description: "Containerized Rattle build environment for reproducible x86-64 Linux compilation and proof checking from any host OS.",
+    category: "Toolchain",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "Docker build wrapper around the upstream Rattle toolchain.",
+    author_handle: "burkestar",
+    featured: 0,
+  },
+  {
+    repo: "saadfikri/rattle-fmt",
+    lang: "Python",
+    stars: 0,
+    name: "rattle-fmt",
+    tagline: "Zero-dependency, idempotent, CI-ready code formatter for Rattle",
+    description: "Standalone code formatter for .rt source files with zero external dependencies, deterministic output, and CI check mode.",
+    category: "Toolchain",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "Source formatting utility; does not alter proof checking.",
+    author_handle: "saadfikri",
+    featured: 0,
+  },
+  {
+    repo: "saadfikri/rattle-vscode",
+    lang: "TypeScript",
+    stars: 0,
+    name: "rattle-vscode",
+    tagline: "VS Code extension for Rattle — syntax highlighting, diagnostics, and snippets",
+    description: "Editor support for Rattle in Visual Studio Code with syntax highlighting, live diagnostics, snippets, and build/run tasks.",
+    category: "Toolchain",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "VS Code language extension for editing and running Rattle code.",
+    author_handle: "saadfikri",
+    featured: 0,
+  },
+  {
+    repo: "saadfikri/rattle-proof-coverage",
+    lang: "Shell",
+    stars: 0,
+    name: "rattle-proof-coverage",
+    tagline: "Proof coverage scanner and shields.io badges for Rattle projects",
+    description: "Scans Rattle contracts, checks proof status, and generates shields.io verification coverage badges for repositories and CI.",
+    category: "Agent Tooling",
+    proof_boundary: "Spec Check Only",
+    proof_notes: "Static reporting tool over contract and proof artifacts; relies on rattlec/AnTT for actual soundness.",
+    author_handle: "saadfikri",
+    featured: 0,
+  },
+  {
+    repo: "saromanov/rattle-matmul",
+    lang: "Assembly",
+    stars: 0,
+    name: "rattle-matmul",
+    tagline: "Proved i32 matrix multiplication in Rattle with AnTT loop invariants and AVX2 benchmarks",
+    description: "Formally verified i32 matrix multiplication kernel in Rattle featuring machine-checked AnTT loop invariants, AVX2 disassembly inspection, and benchmarks.",
+    category: "Verified Systems",
+    proof_boundary: "AnTT Kernel Checked",
+    proof_notes: "Loop invariants and bounds proved in AnTT; benchmark harness and OS runtime remain in the TCB.",
+    author_handle: "saromanov",
+    featured: 1,
+  },
+  {
+    repo: "saromanov/ratwc",
+    lang: "Rattle",
+    stars: 0,
+    name: "ratwc",
+    tagline: "High-performance SIMD wc in Rattle with a formally verified SIMD matching kernel",
+    description: "Parallel file-processing wc implementation in Rattle combining SIMD acceleration with a formally verified SIMD byte-matching kernel.",
+    category: "Verified Systems",
+    proof_boundary: "AnTT Kernel Checked",
+    proof_notes: "SIMD matching kernel is formally verified in AnTT; CLI I/O and thread orchestration remain in the TCB.",
+    author_handle: "saromanov",
+    featured: 0,
+  },
+  {
+    repo: "saromanov/ratgrep",
+    lang: "Rattle",
+    stars: 0,
+    name: "ratgrep",
+    tagline: "ripgrep-compatible file search tool written in Rattle",
+    description: "Fast file search CLI written in Rattle aiming for ripgrep-compatible workflows.",
+    category: "Verified Systems",
+    proof_boundary: "Spec Check Only",
+    proof_notes: "Search utility in Rattle; filesystem traversal and OS syscalls sit in the TCB.",
+    author_handle: "saromanov",
+    featured: 0,
+  },
+  {
+    repo: "saromanov/textcheck",
+    lang: "Rattle",
+    stars: 0,
+    name: "textcheck",
+    tagline: "Streaming UTF-8 diagnostics in Rattle with verified transition contracts",
+    description: "Streaming UTF-8 validator and diagnostic suite comparing Rattle against Rust and Go with verified state-transition contracts and reproducible benchmarks.",
+    category: "Parsers & Codecs",
+    proof_boundary: "AnTT Kernel Checked",
+    proof_notes: "UTF-8 state-machine transition contracts checked in AnTT; cross-language benchmark harness is unproved.",
+    author_handle: "saromanov",
+    featured: 0,
+  },
+  {
+    repo: "saromanov/rattle-experiments",
+    lang: "Rattle",
+    stars: 0,
+    name: "rattle-experiments",
+    tagline: "HTTP/1.1 router and server in Rattle benchmarked against Go and Rust",
+    description: "HTTP/1.1 router and server experiments written in Rattle with head-to-head throughput and latency benchmarks against Go and Rust routers.",
+    category: "Verified Systems",
+    proof_boundary: "Spec Check Only",
+    proof_notes: "Experimental HTTP/1.1 routing and server benchmarks in Rattle.",
+    author_handle: "saromanov",
+    featured: 0,
+  },
+  {
+    repo: "saromanov/rattle-coverage",
+    lang: "Shell",
+    stars: 0,
+    name: "rattle-coverage",
+    tagline: "JSON Schema and CI examples for verification coverage and mutation testing in Rattle",
+    description: "Draft JSON Schema and CI workflow examples for measuring formal verification coverage and running mutation testing on Rattle repositories.",
+    category: "Agent Tooling",
+    proof_boundary: "Unproved / Utility",
+    proof_notes: "Schema and CI reporting tooling for tracking verification coverage.",
+    author_handle: "saromanov",
+    featured: 0,
+  },
+];
+
+function ensureCommunityProjectsSeeded() {
+  const insertRepo = db.prepare(`
+    INSERT OR IGNORE INTO watched_repos
+      (full_name, owner, name, description, html_url, stars, open_issues_count, language, submitted_by, is_upstream)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertProject = db.prepare(`
+    INSERT OR IGNORE INTO projects
+      (name, tagline, description, repo_url, homepage_url, category, proof_boundary, proof_notes, author_handle, featured)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const item of INVITED_COMMUNITY_PROJECTS) {
+    const [owner, repoName] = item.repo.split("/");
+    const repoUrl = `https://github.com/${item.repo}`;
+    insertRepo.run(item.repo, owner, repoName, item.tagline, repoUrl, item.stars, 0, item.lang, item.author_handle, 0);
+    insertProject.run(
+      item.name,
+      item.tagline,
+      item.description,
+      repoUrl,
+      "",
+      item.category,
+      item.proof_boundary,
+      item.proof_notes,
+      item.author_handle,
+      item.featured
+    );
+  }
 }
 
 seedIfEmpty();
+ensureCommunityProjectsSeeded();
 
 try {
   db.exec("ALTER TABLE watched_repos ADD COLUMN forks INTEGER NOT NULL DEFAULT 0");

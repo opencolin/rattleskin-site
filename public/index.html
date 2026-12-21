@@ -27,6 +27,7 @@
           <a href="#queue" data-i18n="nav.queue">Reviews</a>
           <a href="#repos" data-i18n="nav.repos">Repos</a>
           <a href="#projects" data-i18n="nav.projects">Projects</a>
+          <a href="/contributors" data-i18n="nav.contributors">Contributors</a>
           <a href="#digest" data-i18n="nav.digest">Digests</a>
           <a class="nav-rss" href="/feed.xml">RSS</a>
           <button class="nav-rss nav-mcp" id="open-mcp-modal" type="button">MCP</button>
@@ -52,6 +53,7 @@
       <a href="#queue" data-i18n="nav.queue">Reviews</a>
       <a href="#repos" data-i18n="nav.repos">Repos</a>
       <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="/contributors" data-i18n="nav.contributors">Contributors</a>
       <a href="#digest" data-i18n="nav.digest">Digests</a>
       <div class="mobile-nav-pills">
         <a class="nav-rss" href="/feed.xml">RSS</a>
@@ -63,7 +65,7 @@
       <a class="rattle-seg" data-target="queue" href="#queue" title="Review Queue"></a>
       <a class="rattle-seg" data-target="repos" href="#repos" title="Watched Repos"></a>
       <a class="rattle-seg" data-target="projects" href="#projects" title="Projects"></a>
-      <a class="rattle-seg" data-target="digest" href="#digest" title="Daily Digest"></a>
+      <a class="rattle-seg" data-target="digest" href="#digest" title="Digest"></a>
     </div>
   </header>
 
@@ -142,19 +144,23 @@
               <span data-i18n="meetups.badge1">MEETUP #01</span>
               <span data-i18n="meetups.badge2">ALAMO SQUARE (SF) + LIVESTREAM</span>
               <span data-i18n="meetups.badge3">MON DEC 21 · 5:00–8:00 PM PST</span>
-              <span class="pill-approved"><strong id="meetup-approved">0</strong> APPROVED</span>
-              <span class="pill-pending"><strong id="meetup-pending">71</strong> PENDING</span>
+              <span class="pill-approved"><strong id="meetup-approved">46</strong> APPROVED</span>
+              <span class="pill-pending"><strong id="meetup-pending">69</strong> PENDING</span>
             </div>
             <h3 data-i18n="meetups.cardTitle">Rattle Research &amp; Development Meeting</h3>
             <p class="card-desc" data-i18n="meetups.cardDesc">
               A hands-on evening dissecting Rattle's MIR logic, AnTT's cubical tactics, and the verified AVX-512 zlib demo — followed by a live 60-minute Proof Jam where attendees pair with agents to close real AnTT goals.
             </p>
             <ul class="agenda">
-              <li><time>18:00</time><span data-i18n="meetups.a1">Doors, pizza, and pre-bootstrapped Rattle cloud sandboxes</span></li>
-              <li><time>18:30</time><span data-i18n="meetups.a2">Architecture walkthrough: Rattle MIR → AnTT → x86-model</span></li>
-              <li><time>19:15</time><span data-i18n-html="meetups.a3">Lightning talks: <code>proofloop</code>, parser spec bugs, and OSS ports</span></li>
-              <li><time>19:45</time><span data-i18n="meetups.a4">Live Proof Jam: verify a tiny parser or SIMD kernel in 60 min</span></li>
+              <li><time>17:00</time><span data-i18n="meetups.a1">Doors, pizza, and pre-bootstrapped Rattle cloud sandboxes</span></li>
+              <li><time>17:30</time><span data-i18n="meetups.a2">Architecture walkthrough: Rattle MIR → AnTT → x86-model</span></li>
+              <li><time>18:15</time><span data-i18n-html="meetups.a3">Lightning talks: <code>proofloop</code>, parser spec bugs, and OSS ports</span></li>
+              <li><time>18:45</time><span data-i18n="meetups.a4">Live Proof Jam: verify a tiny parser or SIMD kernel in 60 min</span></li>
             </ul>
+            <div class="meetup-attendees" id="meetup-attendees" hidden>
+              <div class="meetup-attendees-label">CONFIRMED BUILDERS IN THE ROOM</div>
+              <div class="meetup-avatar-stack" id="meetup-avatar-stack"></div>
+            </div>
             <div class="hero-actions">
               <a class="btn btn-primary" id="openluma-rsvp-link" href="http://localhost:3488/e/rattle-rd-01" target="_blank" rel="noreferrer" data-i18n="meetups.rsvp">Apply to join our Meeting ↗</a>
               <a class="btn" href="https://github.com/opencolin/rattleskin-site/issues/new?template=lightning-talk.md" target="_blank" rel="noreferrer" data-i18n="meetups.talk">Propose a Lightning Talk</a>
@@ -304,7 +310,7 @@ pub fn at(&amp;self, index: usize) -&gt; &amp;T
           <div>
             <div class="section-kicker" data-i18n="repos.kicker">03 / Watched Repositories</div>
             <h2 data-i18n="repos.title">Tracked Rattle &amp; AnTT Repos</h2>
-            <p class="section-sub" data-i18n="repos.sub">Submit any public GitHub repository to watch. Rattleskin validates it against GitHub, pulls its open issues and PRs into the queue, and includes it in the daily digest.</p>
+            <p class="section-sub" data-i18n="repos.sub">Submit any public GitHub repository to watch. Rattleskin validates it against GitHub, pulls its open issues and PRs into the queue, and includes it in the digest.</p>
           </div>
         </div>
 
@@ -338,24 +344,36 @@ pub fn at(&amp;self, index: usize) -&gt; &amp;T
       </div>
     </section>
 
-    <!-- 05: Daily Digest -->
+    <!-- 05: Digest -->
     <section class="section" id="digest">
       <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
       <div class="wrap">
         <div class="digest-box">
           <div>
-            <div class="section-kicker" data-i18n="digest.kicker">05 / Daily Signal</div>
-            <h2 data-i18n="digest.title">Daily Digest Across All Watched Repos</h2>
-            <p class="section-sub" data-i18n="digest.sub">One plain-text email at 14:00 UTC: newly opened PRs needing review, active issues, newly verified crates, and meetup dates. Zero marketing.</p>
+            <div class="section-kicker" data-i18n="digest.kicker">05 / Repo Signal</div>
+            <h2 data-i18n="digest.title">Rattle Ecosystem Digest</h2>
+            <p class="section-sub" data-i18n="digest.sub">Choose a daily or weekly plain-text roundup of open pull requests, active issues, and recently listed projects across watched repos.</p>
             <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
-              <button class="btn btn-sm" id="preview-digest-btn" type="button" data-i18n="digest.preview">Preview Today's Digest</button>
+              <button class="btn btn-sm" id="preview-digest-btn" type="button" data-i18n="digest.preview">Preview Digest</button>
               <a class="btn btn-sm" href="/feed.xml" data-i18n="digest.rss">Subscribe via RSS</a>
             </div>
           </div>
           <div>
-            <form class="digest-form" id="subscribe-form">
-              <input class="input" id="sub-email" type="email" required data-i18n-placeholder="digest.placeholder" placeholder="you@domain.com" />
-              <button class="btn btn-primary" type="submit" data-i18n="digest.submit">Subscribe</button>
+            <form id="subscribe-form">
+              <div class="field">
+                <label for="sub-frequency" data-i18n="digest.frequency">Frequency</label>
+                <select class="select" id="sub-frequency" name="frequency">
+                  <option value="daily" data-i18n="digest.daily">Daily</option>
+                  <option value="weekly" data-i18n="digest.weekly">Weekly</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sub-email" data-i18n="digest.email">Email address</label>
+                <div class="digest-form-row">
+                  <input class="input" id="sub-email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="digest.placeholder" placeholder="you@domain.com" />
+                  <button class="btn btn-primary" type="submit" data-i18n="digest.submit">Subscribe</button>
+                </div>
+              </div>
             </form>
             <div class="form-msg" id="subscribe-msg" role="status"></div>
           </div>
@@ -443,7 +461,7 @@ pub fn at(&amp;self, index: usize) -&gt; &amp;T
   <div class="modal-backdrop" id="digest-modal" aria-hidden="true">
     <div class="modal" role="dialog" aria-labelledby="digest-modal-title">
       <div class="modal-head">
-        <h3 id="digest-modal-title" data-i18n="modal.digestTitle">Today's Plain-Text Digest</h3>
+        <h3 id="digest-modal-title" data-i18n="modal.digestTitle">Plain-Text Digest Preview</h3>
         <button class="btn btn-sm" id="close-digest-modal" type="button" data-i18n="modal.close">Close</button>
       </div>
       <pre class="digest-pre" id="digest-preview-body">Loading digest...</pre>

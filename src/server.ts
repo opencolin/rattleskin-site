@@ -2,8 +2,10 @@ import { handleMcpRpc, MCP_RESOURCES, MCP_TOOLS } from "./mcp";
 import { isSupportedLang, translateBatch } from "./translate";
 import { db } from "./db";
 import { fetchRepoMetadata, parseRepoInput, syncAllRepos, syncRepo } from "./github";
-import { buildDailyDigest, buildRssFeed } from "./digest";
+import { getLeaderboard } from "./leaderboard";
+import { buildDailyDigest, buildDigest, buildRssFeed, isDigestFrequency } from "./digest";
 import { isSpamItem } from "./spam";
+import meetupAttendees from "./meetup-attendees.json";
 import { existsSync } from "node:fs";
 import { join, normalize } from "node:path";
 
@@ -64,7 +66,7 @@ async function fetchMeetupStats() {
     } catch {}
   }
 
-  let approved = Number(process.env.MEETUP_APPROVED_COUNT ?? 0);
+  let approved = Number(process.env.MEETUP_APPROVED_COUNT ?? meetupAttendees.length);
   try {
     const res = await fetch(LUMA_EVENT_URL, { headers: { "User-Agent": "Mozilla/5.0" } });
     if (res.ok) {
@@ -74,7 +76,7 @@ async function fetchMeetupStats() {
     }
   } catch {}
 
-  const baselineTotal = Number(process.env.MEETUP_PENDING_BASELINE ?? 71);
+  const baselineTotal = Number(process.env.MEETUP_PENDING_BASELINE ?? 115);
   const pending = process.env.MEETUP_PENDING_COUNT
     ? Number(process.env.MEETUP_PENDING_COUNT)
     : Math.max(0, baselineTotal - approved);
@@ -194,7 +196,7 @@ const server = Bun.serve({
     // --- API: Meetup Luma Attendee Counts ---
     if (req.method === "GET" && pathname === "/api/meetup/stats") {
       const stats = await fetchMeetupStats();
-      return json(stats);
+      return json({ ...stats, attendees: meetupAttendees });
     }
 
     // --- API: Overview ---
@@ -217,6 +219,10 @@ const server = Bun.serve({
         subscribers: (db.query("SELECT COUNT(*) as c FROM subscribers").get() as any).c,
       };
       return json({ counts, repos, projects });
+    }
+
+    if (req.method === "GET" && pathname === "/api/contributors") {
+      return json(await getLeaderboard());
     }
 
     // --- API: Review Queue (Issues & PRs across watched repos) ---
@@ -403,50 +409,54 @@ const server = Bun.serve({
       return json({ project }, 201);
     }
 
-    // --- API: Subscribe to Daily Digest ---
+    // --- API: Subscribe to Digest ---
     if (req.method === "POST" && pathname === "/api/subscribe") {
-      const body = (await req.json().catch(() => null)) as { email?: string; scope?: string } | null;
-      const email = (body?.email || "").trim().toLowerCase();
-      const scope = (body?.scope || "all").trim().slice(0, 80) || "all";
+      const body = (await req.json().catch(() => null)) as { email?: unknown; scope?: unknown; frequency?: unknown } | null;
+      const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+      const scope = typeof body?.scope === "string" ? body.scope.trim().slice(0, 80) || "all" : "all";
+      const frequency = body?.frequency === undefined ? "daily" : body.frequency;
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return badRequest("Enter a valid email address.");
       }
-
-      const existing = db.query("SELECT id FROM subscribers WHERE email = ?").get(email);
-      if (existing) {
-        return json({ subscribed: true, alreadySubscribed: true, message: "You are already subscribed to the daily digest." });
+      if (!isDigestFrequency(frequency)) {
+        return badRequest("Choose daily or weekly.");
       }
-
-      db.prepare("INSERT INTO subscribers (email, scope, frequency) VALUES (?, ?, 'daily')").run(email, scope);
+      const { changes } = db.prepare(`
+        INSERT INTO subscribers (email, scope, frequency) VALUES (?, ?, ?)
+        ON CONFLICT(email) DO NOTHING
+      `).run(email, scope, frequency);
+      if (!changes) {
+        return json({ subscribed: true, alreadySubscribed: true, message: "This address is already subscribed. Its frequency was not changed." });
+      }
       const total = (db.query("SELECT COUNT(*) as c FROM subscribers").get() as any).c;
-      return json({ subscribed: true, totalSubscribers: total, message: "Subscribed. Daily digest dispatches at 14:00 UTC." }, 201);
+      return json({ subscribed: true, frequency, totalSubscribers: total, message: `Subscribed to the ${frequency} digest.` }, 201);
     }
 
-    // --- API: Daily Digest Preview ---
+    // --- API: Digest Preview ---
     if (req.method === "GET" && pathname === "/api/digest/preview") {
-      const digest = buildDailyDigest();
-      const today = new Date().toISOString().slice(0, 10);
-      const subject = `Rattleskin Daily Digest — ${digest.dateLabel}`;
-      const text = digest.textSummary;
+      const frequency = searchParams.get("frequency") ?? "daily";
+      if (!isDigestFrequency(frequency)) return badRequest("Choose daily or weekly.");
+      const digest = buildDigest(frequency);
+      const { dateLabel, subject, textSummary: text } = digest;
       const stats = {
         repos: digest.repoCount,
         openPrs: digest.recentPrs.length,
         openIssues: digest.recentIssues.length,
       };
-      db.prepare(`
-        INSERT OR REPLACE INTO digest_history (digest_date, subject, summary_text, open_prs, open_issues, repos_count, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
-      `).run(today, subject, text, stats.openPrs, stats.openIssues, stats.repos);
-      return json({ ...digest, subject, text, stats });
+      if (frequency === "daily") {
+        db.prepare(`
+          INSERT OR REPLACE INTO digest_history (digest_date, subject, summary_text, open_prs, open_issues, repos_count, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+        `).run(dateLabel, subject, text, stats.openPrs, stats.openIssues, stats.repos);
+      }
+      return json({ ...digest, text, stats });
     }
 
     // --- API: Daily Digest History ---
     if (req.method === "GET" && pathname === "/api/digest/history") {
       const digest = buildDailyDigest();
-      const today = new Date().toISOString().slice(0, 10);
-      const subject = `Rattleskin Daily Digest — ${digest.dateLabel}`;
-      const text = digest.textSummary;
+      const { dateLabel, subject, textSummary: text } = digest;
       const stats = {
         repos: digest.repoCount,
         openPrs: digest.recentPrs.length,
@@ -455,7 +465,7 @@ const server = Bun.serve({
       db.prepare(`
         INSERT OR REPLACE INTO digest_history (digest_date, subject, summary_text, open_prs, open_issues, repos_count, created_at)
         VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
-      `).run(today, subject, text, stats.openPrs, stats.openIssues, stats.repos);
+      `).run(dateLabel, subject, text, stats.openPrs, stats.openIssues, stats.repos);
       const history = db
         .query("SELECT digest_date, subject, summary_text, open_prs, open_issues, repos_count, created_at FROM digest_history ORDER BY digest_date DESC LIMIT 30")
         .all();
@@ -473,7 +483,9 @@ const server = Bun.serve({
     }
 
     // --- Static files ---
-    const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    const relPath = pathname === "/" ? "index.html"
+      : pathname === "/contributors" || pathname === "/contributors/" ? "contributors.html"
+        : pathname.replace(/^\/+/, "");
     const safePath = normalize(join(PUBLIC_DIR, relPath));
     if (!safePath.startsWith(PUBLIC_DIR) || !existsSync(safePath)) {
       return new Response("Not found", { status: 404 });

@@ -1,9 +1,16 @@
-import { isSpamItem } from "./spam";
 import { db } from "./db";
 
+export type DigestFrequency = "daily" | "weekly";
+
+export function isDigestFrequency(value: unknown): value is DigestFrequency {
+  return value === "daily" || value === "weekly";
+}
+
 export interface DigestData {
+  frequency: DigestFrequency;
   generatedAt: string;
   dateLabel: string;
+  subject: string;
   repoCount: number;
   subscriberCount: number;
   recentPrs: any[];
@@ -13,43 +20,56 @@ export interface DigestData {
 }
 
 export function buildDailyDigest(): DigestData {
-  const now = new Date();
-  const dateLabel = now.toISOString().slice(0, 10);
+  return buildDigest("daily");
+}
 
-  const repoCount = (db.query("SELECT COUNT(*) as c FROM watched_repos").get() as { c: number }).c;
-  const subscriberCount = (db.query("SELECT COUNT(*) as c FROM subscribers").get() as { c: number }).c;
+export function buildDigest(frequency: DigestFrequency, now = new Date(), database = db): DigestData {
+  const generatedAt = now.toISOString();
+  const dateLabel = generatedAt.slice(0, 10);
+  const weekly = frequency === "weekly";
+  const periodStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1_000).toISOString();
+  const period = weekly ? [periodStart, generatedAt] : [];
+  const label = weekly ? "Weekly" : "Daily";
+  const subject = `Rattleskin ${label} Digest — ${dateLabel}`;
 
-  const recentPrs = db
+  const repoCount = database.query<{ c: number }, []>("SELECT COUNT(*) as c FROM watched_repos").get()!.c;
+  const subscriberCount = database.query<{ c: number }, []>("SELECT COUNT(*) as c FROM subscribers").get()!.c;
+
+  const recentPrs = database
     .query(`
       SELECT repo_full_name, number, title, author, html_url, comments_count, updated_at, draft
       FROM github_items
       WHERE kind = 'pr' AND state = 'open'
+      ${weekly ? "AND julianday(updated_at) BETWEEN julianday(?) AND julianday(?)" : ""}
       ORDER BY updated_at DESC
-      LIMIT 10
+      LIMIT ?
     `)
-    .all() as any[];
+    .all(...period, weekly ? 20 : 10) as any[];
 
-  const recentIssues = db
+  const recentIssues = database
     .query(`
       SELECT repo_full_name, number, title, author, html_url, comments_count, updated_at
       FROM github_items
       WHERE kind = 'issue' AND state = 'open'
+      ${weekly ? "AND julianday(updated_at) BETWEEN julianday(?) AND julianday(?)" : ""}
       ORDER BY updated_at DESC
-      LIMIT 10
+      LIMIT ?
     `)
-    .all() as any[];
+    .all(...period, weekly ? 20 : 10) as any[];
 
-  const recentProjects = db
+  const recentProjects = database
     .query(`
       SELECT name, tagline, repo_url, category, proof_boundary, author_handle
       FROM projects
+      ${weekly ? "WHERE julianday(created_at) BETWEEN julianday(?) AND julianday(?)" : ""}
       ORDER BY created_at DESC
-      LIMIT 5
+      LIMIT ?
     `)
-    .all() as any[];
+    .all(...period, weekly ? 10 : 5) as any[];
 
   const lines: string[] = [
-    `RATTLESKIN DAILY DIGEST — ${dateLabel}`,
+    `RATTLESKIN ${label.toUpperCase()} DIGEST — ${dateLabel}`,
+    ...(weekly ? [`Activity from ${periodStart.slice(0, 10)} through ${dateLabel} (UTC)`] : []),
     `Tracking ${repoCount} watched Rattle ecosystem repos`,
     "",
     `PULL REQUESTS UP FOR REVIEW (${recentPrs.length})`,
@@ -71,8 +91,10 @@ export function buildDailyDigest(): DigestData {
   ];
 
   return {
-    generatedAt: now.toISOString(),
+    frequency,
+    generatedAt,
     dateLabel,
+    subject,
     repoCount,
     subscriberCount,
     recentPrs,
