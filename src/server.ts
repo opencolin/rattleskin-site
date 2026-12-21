@@ -3,6 +3,7 @@ import { isSupportedLang, translateBatch } from "./translate";
 import { db } from "./db";
 import { fetchRepoMetadata, parseRepoInput, syncAllRepos, syncRepo } from "./github";
 import { buildDailyDigest, buildRssFeed } from "./digest";
+import { isSpamItem } from "./spam";
 import { existsSync } from "node:fs";
 import { join, normalize } from "node:path";
 
