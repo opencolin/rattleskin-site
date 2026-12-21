@@ -1358,3 +1358,21 @@ html[data-theme="parchment"] .hero::before {
     border-right: 0;
   }
 }
+
+/* Crisp, larger hero kicker & subtext over the engraving */
+.hero .eyebrow {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 10px var(--bg), 0 0 18px var(--bg);
+}
+
+.hero .hero-lead {
+  font-size: 20px;
+  line-height: 1.5;
+  max-width: 580px;
+  color: var(--ink);
+  font-weight: 450;
+  text-shadow: 0 1px 12px var(--bg), 0 0 22px var(--bg);
+}
