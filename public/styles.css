@@ -1470,7 +1470,20 @@ html[data-theme="parchment"] .hero::before {
   padding-top: 10px;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1140px) {
+  .brand-tld {
+    display: none;
+  }
+  .nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .header-right {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 900px) {
   .nav {
     display: none;
   }
