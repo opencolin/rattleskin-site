@@ -134,3 +134,20 @@ async function loadLeaderboard() {
 }
 
 loadLeaderboard();
+
+(function initMobileNav() {
+  const btn = document.getElementById("mobile-menu-btn");
+  const drawer = document.getElementById("mobile-nav-drawer");
+  if (!btn || !drawer) return;
+  const close = () => {
+    drawer.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  };
+  btn.addEventListener("click", () => {
+    const next = drawer.hidden;
+    drawer.hidden = !next;
+    btn.setAttribute("aria-expanded", String(next));
+  });
+  drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+  window.addEventListener("resize", () => { if (window.innerWidth > 900) close(); });
+})();

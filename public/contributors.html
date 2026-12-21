@@ -24,9 +24,35 @@
         <span>rattleskin<span class="brand-tld"> / rattle.skin</span></span>
       </a>
       <div class="header-right">
+        <nav class="nav" aria-label="Primary">
+          <a href="/#meetups">Meetings</a>
+          <a href="/#queue">Reviews</a>
+          <a href="/#repos">Repos</a>
+          <a href="/#projects">Projects</a>
+          <a href="/contributors" aria-current="page" style="color:var(--accent)">Contributors</a>
+          <a href="/#digest">Digests</a>
+          <a class="nav-rss" href="/feed.xml">RSS</a>
+        </nav>
         <button class="shed-btn" id="shed-theme-btn" type="button" aria-label="Toggle parchment theme" aria-pressed="false">Shed</button>
+        <div id="auth-controls" class="auth-controls">
+          <a class="btn btn-sm" id="openluma-signin-link" href="https://events.rattle.skin/sign-in?callbackUrl=https%3A%2F%2Frattle.skin%2Fcontributors">Login</a>
+        </div>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+        </button>
       </div>
     </div>
+    <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="/#meetups">Meetings</a>
+      <a href="/#queue">Reviews</a>
+      <a href="/#repos">Repos</a>
+      <a href="/#projects">Projects</a>
+      <a href="/contributors" aria-current="page" style="color:var(--accent)">Contributors</a>
+      <a href="/#digest">Digests</a>
+      <div class="mobile-nav-pills">
+        <a class="nav-rss" href="/feed.xml">RSS</a>
+      </div>
+    </nav>
   </header>
 
   <main>
