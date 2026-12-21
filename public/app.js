@@ -679,9 +679,9 @@ async function translateOverviewTexts() {
       stack.innerHTML = data.attendees.map((a) => {
         const label = [a.name, a.company].filter(Boolean).join(" · ");
         const safeLabel = label.replace(/"/g, "&quot;");
-        if (a.github) {
-          const gh = encodeURIComponent(a.github);
-          return `<a class="meetup-avatar" href="https://github.com/${gh}" target="_blank" rel="noreferrer" title="${safeLabel} (@${gh})"><img src="https://avatars.githubusercontent.com/${gh}?s=72" alt="${safeLabel}" loading="lazy" width="32" height="32"></a>`;
+        const avatarUrl = a.avatar || (a.github ? `https://avatars.githubusercontent.com/${encodeURIComponent(a.github)}?s=72` : null);
+        if (avatarUrl) {
+          return `<span class="meetup-avatar" title="${safeLabel}"><img src="${avatarUrl}" alt="${safeLabel}" loading="lazy" width="32" height="32"></span>`;
         }
         const initials = (a.name || "?").split(/\s+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase();
         return `<span class="meetup-avatar meetup-avatar-fallback" title="${safeLabel}">${initials}</span>`;

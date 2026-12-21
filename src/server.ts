@@ -76,7 +76,7 @@ async function fetchMeetupStats() {
     }
   } catch {}
 
-  const baselineTotal = Number(process.env.MEETUP_PENDING_BASELINE ?? 115);
+  const baselineTotal = Number(process.env.MEETUP_PENDING_BASELINE ?? 123);
   const pending = process.env.MEETUP_PENDING_COUNT
     ? Number(process.env.MEETUP_PENDING_COUNT)
     : Math.max(0, baselineTotal - approved);
