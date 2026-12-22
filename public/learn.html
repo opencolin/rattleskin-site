@@ -51,17 +51,42 @@
       </div>
     </div>
     <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
-      <a href="/#meetups">Meetings</a>
-      <a href="/#queue">Reviews</a>
-      <a href="/#repos">Repos</a>
-      <a href="/#projects">Projects</a>
-      <a href="/contributors">Contributors</a>
-      <a href="/learn" aria-current="page" style="color:var(--accent)">Learn</a>
-      <a href="/#digest">Digests</a>
-      <div class="mobile-nav-pills">
-        <a class="nav-rss" href="/feed.xml">RSS</a>
-        <a class="nav-rss nav-mcp" href="/#mcp">MCP</a>
-      </div>
+      <a class="mobile-nav-tile" href="/#meetups">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span data-i18n="nav.meetups">Meetings</span>
+      </a>
+      <a class="mobile-nav-tile" href="/#queue">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>
+        <span data-i18n="nav.queue">Reviews</span>
+      </a>
+      <a class="mobile-nav-tile" href="/#repos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span data-i18n="nav.repos">Repos</span>
+      </a>
+      <a class="mobile-nav-tile" href="/#projects">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20 7L12 12L4 7L12 2Z"/><path d="M4 12L12 17L20 12"/><path d="M4 17L12 22L20 17"/></svg>
+        <span data-i18n="nav.projects">Projects</span>
+      </a>
+      <a class="mobile-nav-tile" href="/contributors">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="nav.contributors">Contributors</span>
+      </a>
+      <a class="mobile-nav-tile" href="/learn" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5L2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Learn</span>
+      </a>
+      <a class="mobile-nav-tile" href="/#digest">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span data-i18n="nav.digest">Digests</span>
+      </a>
+      <a class="mobile-nav-tile" href="/feed.xml">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+        <span>RSS</span>
+      </a>
+      <a class="mobile-nav-tile tile-mcp" href="/#mcp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+        <span>MCP</span>
+      </a>
     </nav>
   </header>
 
