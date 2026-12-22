@@ -474,26 +474,16 @@ let currentUser = null;
 
 function renderAuthControls() {
   const box = document.getElementById("auth-controls");
-  if (!box) return;
+  if (box) {
+    box.innerHTML = `<a class="btn btn-sm" href="${esc(openlumaUrl)}/dashboard" target="_blank" rel="noreferrer">Dashboard</a>`;
+  }
   if (currentUser) {
-    const label = currentUser.name || currentUser.email || "Signed in";
-    box.innerHTML = `
-      <a class="user-pill" href="${esc(openlumaUrl)}/dashboard" target="_blank" rel="noreferrer">${esc(label)}</a>
-      <button class="btn btn-sm" id="signout-btn" type="button">Sign Out</button>
-    `;
-    document.getElementById("signout-btn").addEventListener("click", async () => {
-      await fetch("/api/auth/sign-out", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      currentUser = null;
-      renderAuthControls();
-    });
     const subEmail = document.getElementById("sub-email");
     if (subEmail && !subEmail.value && currentUser.email) subEmail.value = currentUser.email;
     const watchBy = document.getElementById("watch-repo-by");
     if (watchBy && !watchBy.value && currentUser.name) watchBy.value = currentUser.name;
     const pAuthor = document.getElementById("p-author");
     if (pAuthor && !pAuthor.value && currentUser.name) pAuthor.value = currentUser.name;
-  } else {
-    box.innerHTML = `<a class="btn btn-sm" href="${esc(getOpenlumaSignInUrl())}">Login</a>`;
   }
 }
 
