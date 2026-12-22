@@ -16,7 +16,9 @@ const MEETUPS = [
     date: "2026-12-21T17:00:00-08:00",
     location: "San Francisco, CA + Livestream",
     capacity: 80,
-    rsvp_url: `${(process.env.OPENLUMA_URL || "http://localhost:3488").replace(/\/+$/, "")}/e/rattle-rd-01`,
+    status: "completed",
+    recap_url: `${(process.env.OPENLUMA_URL || "https://events.rattle.skin").replace(/\/+$/, "")}/e/rattle-rd-01`,
+    rsvp_url: `${(process.env.OPENLUMA_URL || "https://events.rattle.skin").replace(/\/+$/, "")}/e/rattle-rd-01`,
     agenda: [
       "17:00 — Doors, pizza & sandboxes",
       "17:30 — Welcome & Rattle 101 Kickoff with Colin Lowenberg",
