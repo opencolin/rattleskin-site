@@ -1,0 +1,54 @@
+src/project-directory.ts
+  s_75b3f378e71be3::t_8a8b3a98b73268 35-41,53-54
+  s_75b3f378e71be3::t_a586892f615b98 1-34,42-52,55-91
+src/db.ts
+  s_75b3f378e71be3::t_2293a8fda26ae5 706
+src/leaderboard.ts
+  s_75b3f378e71be3::t_e5ba48c8b010ce 3,56,68-73,78,86,92,100,130
+src/project-directory.test.ts
+  s_75b3f378e71be3::t_c6542f3ed31776 1-42
+src/github.ts
+  s_75b3f378e71be3::t_3001bf16c8539e 140-149,209,214,219
+public/contributors.css
+  s_75b3f378e71be3::t_26d93b6a40d495 28,40,77-101,175
+src/leaderboard.test.ts
+  s_75b3f378e71be3::t_9f3da0cb4c91a5 70-82
+public/contributors.html
+  s_75b3f378e71be3::t_a04e467176f115 105-126
+  s_75b3f378e71be3::t_491ef89c5e149c 7,94-97,104,127
+public/contributors.js
+  s_75b3f378e71be3::t_5b41105600cc6e 39,42,73-98,100-120,140-142
+  s_75b3f378e71be3::t_2b2199137b568b 99
+public/styles.css
+  s_75b3f378e71be3::t_6e6f02470ed34a 500-504,532-537
+  s_75b3f378e71be3::t_6077bece189579 514-517,591,879
+  s_75b3f378e71be3::t_8731e4051d1aa0 505-513,518-531,538-545,547,570,581,593,602-633,1148,1518
+public/app.js
+  s_75b3f378e71be3::t_6f4d1b0686867d 19-20,22-29,102-103,105-106,108-112,114-115,117,120,122-146,149-152,156,158-162,299,301,308,368-398,650,654
+  s_75b3f378e71be3::t_05cc10bafbcf77 116,118-119,121,154
+src/server.ts
+  s_75b3f378e71be3::t_b2794545122ff1 7,213-216
+  s_75b3f378e71be3::t_7532f38f0436d6 8,207,209-210,218
+public/i18n.js
+  s_75b3f378e71be3::t_c4e754bb98d9b6 19,126,233,340
+  s_75b3f378e71be3::t_55b24f40fda5f0 42,44,46-66,130,151,153-173,184,237,258,260-280,291,344,365,367-387,398,451,472,474-494,505
+public/index.html
+  s_75b3f378e71be3::t_23eadb9ce671bf 120
+  s_75b3f378e71be3::t_88c7e5014b609a 329,335,337,342-362,366,372,469
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6da3f33c3099fd521bc3d96afd0e51fbace0afe3",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
