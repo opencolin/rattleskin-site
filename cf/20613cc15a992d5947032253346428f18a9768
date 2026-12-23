@@ -1,0 +1,19 @@
+src/db.ts
+  s_575c0d1340deaf::t_1aa4efb22057b7 441-453
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cf20613cc15a992d5947032253346428f18a9768",
+  "prompts": {},
+  "sessions": {
+    "s_575c0d1340deaf": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "dawn-perfume",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
