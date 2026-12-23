@@ -25,7 +25,6 @@
         <nav class="nav" aria-label="Primary">
           <a href="#meetups" data-i18n="nav.meetups">Meetings</a>
           <a href="#queue" data-i18n="nav.queue">Reviews</a>
-          <a href="#repos" data-i18n="nav.repos">Repos</a>
           <a href="#projects" data-i18n="nav.projects">Projects</a>
           <a href="/contributors" data-i18n="nav.contributors">Contributors</a>
           <a href="/learn">Learn</a>
@@ -58,10 +57,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>
         <span data-i18n="nav.queue">Reviews</span>
       </a>
-      <a class="mobile-nav-tile" href="#repos">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span data-i18n="nav.repos">Repos</span>
-      </a>
       <a class="mobile-nav-tile" href="#projects">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20 7L12 12L4 7L12 2Z"/><path d="M4 12L12 17L20 12"/><path d="M4 17L12 22L20 17"/></svg>
         <span data-i18n="nav.projects">Projects</span>
@@ -90,7 +85,6 @@
     <div class="rattle-progress" id="rattle-progress" aria-hidden="true">
       <a class="rattle-seg" data-target="meetups" href="#meetups" title="Meetups"></a>
       <a class="rattle-seg" data-target="queue" href="#queue" title="Review Queue"></a>
-      <a class="rattle-seg" data-target="repos" href="#repos" title="Watched Repos"></a>
       <a class="rattle-seg" data-target="projects" href="#projects" title="Projects"></a>
       <a class="rattle-seg" data-target="digest" href="#digest" title="Digest"></a>
     </div>
@@ -123,7 +117,7 @@
           </div>
           <div class="stat">
             <div class="stat-value" id="stat-projects">—</div>
-            <div class="stat-label" data-i18n="stat.projects">Listed Projects</div>
+            <div class="stat-label" data-i18n="stat.projects">Projects</div>
           </div>
         </div>
       </div>
@@ -332,55 +326,50 @@ pub fn at(&amp;self, index: usize) -&gt; &amp;T
       </div>
     </section>
 
-    <!-- 03: Watched Repos -->
-    <section class="section" id="repos">
-      <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker" data-i18n="repos.kicker">03 / Watched Repositories</div>
-            <h2 data-i18n="repos.title">Tracked Rattle &amp; AnTT Repos</h2>
-            <p class="section-sub" data-i18n="repos.sub">Submit any public GitHub repository to watch. Rattleskin validates it against GitHub, pulls its open issues and PRs into the queue, and includes it in the digest.</p>
-          </div>
-        </div>
-
-        <div class="repos-grid" id="repos-grid"></div>
-
-        <div class="inline-panel">
-          <form class="inline-form" id="watch-repo-form">
-            <input class="input" id="watch-repo-input" name="repo" type="text" required data-i18n-placeholder="repos.placeholderRepo" placeholder="owner/repo or https://github.com/owner/repo" />
-            <input class="input" id="watch-repo-by" name="submitted_by" type="text" data-i18n-placeholder="repos.placeholderBy" placeholder="Your @handle (optional)" />
-            <button class="btn btn-primary" type="submit" data-i18n="repos.submit">Watch Repository</button>
-          </form>
-          <div class="form-msg" id="watch-repo-msg" role="status"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04: Projects Directory -->
+    <!-- 03: Projects Directory -->
     <section class="section" id="projects">
       <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
       <div class="wrap">
         <div class="section-head">
           <div>
-            <div class="section-kicker" data-i18n="projects.kicker">04 / Ecosystem Directory</div>
+            <div class="section-kicker" data-i18n="projects.kicker">03 / Ecosystem Directory</div>
             <h2 data-i18n="projects.title">Community Projects &amp; Proof Boundaries</h2>
-            <p class="section-sub" data-i18n="projects.sub">No hype, no ambiguity. Every listing states explicitly what is proved and what remains trusted.</p>
+            <p class="section-sub" data-i18n="projects.sub">Explore upstream and community projects, see what each one proves, and jump into open reviews for watched repositories.</p>
           </div>
           <button class="btn btn-primary btn-sm" id="open-project-modal-2" type="button" data-i18n="projects.add">+ Add Your Project</button>
         </div>
 
-        <div class="repos-grid" id="projects-grid"></div>
+        <div class="projects-controls">
+          <div class="projects-filters" id="project-filters" role="group" aria-labelledby="project-filter-label">
+            <span class="sr-only" id="project-filter-label" data-i18n="projects.filterLabel">Filter projects</span>
+            <button class="btn btn-sm" type="button" data-project-filter="" aria-pressed="true" data-i18n="projects.all">All</button>
+            <button class="btn btn-sm" type="button" data-project-filter="Verified to x86" aria-pressed="false" data-i18n="projects.verified">Verified to x86</button>
+            <button class="btn btn-sm" type="button" data-project-filter="AnTT Kernel Checked" aria-pressed="false" data-i18n="projects.kernel">AnTT Kernel Checked</button>
+            <button class="btn btn-sm" type="button" data-project-filter="Toolchain" aria-pressed="false" data-i18n="projects.toolchain">Toolchain</button>
+            <button class="btn btn-sm" type="button" data-project-filter="Agent Tooling" aria-pressed="false" data-i18n="projects.agent">Agent Tooling</button>
+            <button class="btn btn-sm" type="button" data-project-filter="Proposed / RFC" aria-pressed="false" data-i18n="projects.proposed">Proposed / RFC</button>
+          </div>
+          <label class="project-sort" for="project-sort">
+            <span data-i18n="projects.sort">Sort by</span>
+            <select class="select" id="project-sort">
+              <option value="stars" data-i18n="projects.stars">Stars</option>
+              <option value="proof" data-i18n="projects.proof">Proof Level</option>
+              <option value="active" data-i18n="projects.active">Recently Active</option>
+            </select>
+          </label>
+        </div>
+        <div class="projects-grid" id="projects-grid"></div>
+        <p class="empty-state" id="projects-status" role="status" data-i18n="projects.loading">Loading projects…</p>
       </div>
     </section>
 
-    <!-- 05: Digest -->
+    <!-- 04: Digest -->
     <section class="section" id="digest">
       <div class="section-divider" aria-hidden="true">◇─◈─◇</div>
       <div class="wrap">
         <div class="digest-box">
           <div>
-            <div class="section-kicker" data-i18n="digest.kicker">05 / Repo Signal</div>
+            <div class="section-kicker" data-i18n="digest.kicker">04 / Repo Signal</div>
             <h2 data-i18n="digest.title">Rattle Ecosystem Digest</h2>
             <p class="section-sub" data-i18n="digest.sub">Choose a daily or weekly plain-text roundup of open pull requests, active issues, and recently listed projects across watched repos.</p>
             <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
@@ -477,7 +466,7 @@ pub fn at(&amp;self, index: usize) -&gt; &amp;T
         </div>
         <div class="field" style="display:flex; align-items:center; gap:8px;">
           <input id="p-watch" name="also_watch" type="checkbox" value="true" checked />
-          <label for="p-watch" style="margin:0; text-transform:none; letter-spacing:0;">Also add this GitHub repo to the Watched Repos radar</label>
+          <label for="p-watch" style="margin:0; text-transform:none; letter-spacing:0;" data-i18n="projects.watch">Track open PRs and issues from this GitHub repository</label>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
           <button class="btn btn-primary" type="submit" data-i18n="modal.publish">Publish Listing</button>

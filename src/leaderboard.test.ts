@@ -67,6 +67,19 @@ test("only exact synced repositories provide stars; zero and unavailable are dis
   expect(projects[1].proofBoundary).toBe("Spec Check Only");
 });
 
+test("indexes repositories by contributor for case-insensitive search", () => {
+  const { contributorRepos } = buildLeaderboard(
+    [repo("Example/Tool", 5), repo("example/compiler", 20)],
+    [project("Tool", "https://github.com/example/tool", "Alice"), project("Notes", "https://github.com/Example/Notes", "Writer")],
+    [snapshot("Example/Tool", [["ALICE", 2]])],
+    [activity("Example/Tool", [["alice", 1, 0]]), activity("example/compiler", [["Alice", 0, 1]])],
+  );
+  expect(contributorRepos).toEqual({
+    alice: ["Example/Tool", "example/compiler"],
+    writer: ["example/notes"],
+  });
+});
+
 test("fetches all public contributor pages and excludes GitHub bot accounts", async () => {
   const calls: string[] = [];
   const mock = spyOn(globalThis, "fetch").mockImplementation(async (input) => {

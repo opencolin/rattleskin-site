@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Contributors — Rattleskin</title>
-  <meta name="description" content="See who is building the Rattle and AnTT ecosystem. Explore GitHub contributors and community projects on Rattleskin." />
+  <meta name="description" content="See who is building the Rattle and AnTT ecosystem. Explore GitHub contributors ranked by commits, issues, and pull requests." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -27,7 +27,6 @@
         <nav class="nav" aria-label="Primary">
           <a href="/#meetups">Meetings</a>
           <a href="/#queue">Reviews</a>
-          <a href="/#repos">Repos</a>
           <a href="/#projects">Projects</a>
           <a href="/contributors" aria-current="page" style="color:var(--accent)">Contributors</a>
           <a href="/learn">Learn</a>
@@ -59,10 +58,6 @@
       <a class="mobile-nav-tile" href="/#queue">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>
         <span data-i18n="nav.queue">Reviews</span>
-      </a>
-      <a class="mobile-nav-tile" href="/#repos">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span data-i18n="nav.repos">Repos</span>
       </a>
       <a class="mobile-nav-tile" href="/#projects">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20 7L12 12L4 7L12 2Z"/><path d="M4 12L12 17L20 12"/><path d="M4 17L12 22L20 17"/></svg>
@@ -96,36 +91,40 @@
       <div class="wrap reveal">
         <div class="eyebrow"><span class="leaderboard-diamond" aria-hidden="true">◈</span> Rattle &amp; AnTT / Community</div>
         <h1>Contributors</h1>
-        <p class="hero-lead">Meet the people and projects building the Rattle ecosystem, from its upstream repository to community tools and experiments.</p>
-        <nav class="leaderboard-jumps" aria-label="On this page">
-          <a href="#people">Accounts <span aria-hidden="true">↓</span></a>
-          <a href="#projects">Projects <span aria-hidden="true">↓</span></a>
+        <p class="hero-lead">Meet the builders contributing code, opening issues, and submitting pull requests across the Rattle ecosystem.</p>
+        <nav class="leaderboard-jumps" aria-label="Explore the ecosystem">
+          <a href="#people">Builders leaderboard <span aria-hidden="true">↓</span></a>
+          <a href="/#projects">Project stars &amp; proof boundaries <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </div>
 
     <div class="wrap">
       <p class="leaderboard-status" id="leaderboard-status" role="status">Loading the leaderboard…</p>
-      <div class="leaderboard-grid stagger">
-        <section class="leaderboard-panel reveal" id="people" aria-labelledby="people-title">
-          <div class="leaderboard-panel-head">
-            <div class="section-kicker">01 / By GitHub activity</div>
-            <h2 id="people-title">Accounts <span class="leaderboard-total" id="people-count" hidden></span></h2>
-            <p>One point per commit, issue opened, or pull request opened across watched public repositories. Listed project credits are shown separately.</p>
-          </div>
-          <ol class="leaderboard-list" id="people-list" role="list" aria-label="GitHub accounts ranked by activity points"></ol>
-          <p class="leaderboard-empty" id="people-empty" hidden>No contributors have been recorded yet.</p>
-        </section>
-        <section class="leaderboard-panel reveal" id="projects" aria-labelledby="projects-title">
-          <div class="leaderboard-panel-head">
-            <div class="section-kicker">02 / By GitHub stars</div>
-            <h2 id="projects-title">Projects <span class="leaderboard-total" id="projects-count" hidden></span></h2>
-            <p>Watched repositories and directory listings. Projects without their own synced star count are listed without a rank.</p>
-          </div>
-          <ol class="leaderboard-list" id="projects-list" role="list" aria-label="Projects ranked by stars"></ol>
-          <p class="leaderboard-empty" id="projects-empty" hidden>No projects have been listed yet.</p>
-        </section>
-      </div>
+      <section class="leaderboard-panel reveal" id="people" aria-labelledby="people-title">
+        <div class="leaderboard-panel-head">
+          <div class="section-kicker">By GitHub activity</div>
+          <h2 id="people-title">Builders <span class="leaderboard-total" id="people-count" hidden></span></h2>
+          <p>One point per commit, issue opened, or pull request opened across watched public repositories. Listed project credits are shown separately.</p>
+        </div>
+        <div class="leaderboard-controls">
+          <label for="people-search">
+            <span>Search builders</span>
+            <input class="input" id="people-search" type="search" placeholder="GitHub handle or repo name" />
+          </label>
+          <label for="people-sort">
+            <span>Sort by</span>
+            <select class="select" id="people-sort">
+              <option value="score">Total Points</option>
+              <option value="commits">Commits</option>
+              <option value="pullRequests">PRs</option>
+              <option value="issues">Issues</option>
+            </select>
+          </label>
+        </div>
+        <ol class="leaderboard-list" id="people-list" role="list" aria-label="GitHub accounts ranked by activity points"></ol>
+        <p class="leaderboard-empty" id="people-empty" hidden>No contributors have been recorded yet.</p>
+      </section>
       <p class="leaderboard-note">Issues and pull requests count whether open or closed, excluding spam. GitHub bot accounts, anonymous commits, and activity outside watched repositories aren’t counted. Rankings aren’t a measure of quality or proof strength.</p>
     </div>
   </main>

@@ -16,7 +16,17 @@ const state = {
   translations: {}, // { [lang]: { [origText]: { translated, source, changed } } }
   items: [],
   overview: null,
+  projectFilter: "",
+  projectSort: "stars",
 };
+const projectProofLevels = new Map([
+  ["Verified to x86", 4],
+  ["AnTT Kernel Checked", 3],
+  ["Spec Check Only", 2],
+  ["Unproved / Utility", 1],
+  ["Not documented", 0],
+  ["Proposed / RFC", -1],
+]);
 
 function t(key) {
   const dict = (window.RATTLESKIN_I18N && window.RATTLESKIN_I18N[state.lang]) || window.RATTLESKIN_I18N.en;
@@ -89,40 +99,67 @@ function renderOverview() {
   select.innerHTML = `<option value="">${esc(t("queue.allRepos"))} (${data.repos.length})</option>` +
     data.repos.map((r) => `<option value="${esc(r.full_name)}">${esc(r.full_name)}</option>`).join("");
   select.value = prev;
+  renderProjects();
+}
 
-  const reposGrid = document.getElementById("repos-grid");
-  reposGrid.innerHTML = data.repos.map((r) => `
-    <article class="card">
-      <div class="card-top">
-        <a class="repo-name" href="${esc(r.html_url)}" target="_blank" rel="noreferrer">${esc(r.full_name)} ↗</a>
-        ${r.is_upstream ? `<span class="badge verified">${esc(t("repos.upstream"))}</span>` : `<span class="badge unproved">${esc(t("repos.community"))}</span>`}
-      </div>
-      <p class="card-desc">${esc(r.description || "No description provided on GitHub.")}</p>
-      <div class="card-foot">
-        <span>★ ${Number(r.stars || 0).toLocaleString()} · ${Number(r.open_issues_count || 0)} ${esc(t("repos.open"))}</span>
-        <span>${esc(t("repos.synced"))} ${relTime(r.last_synced_at)}</span>
-      </div>
-    </article>
-  `).join("");
+const projectsGrid = document.getElementById("projects-grid");
+const projectsStatus = document.getElementById("projects-status");
 
-  const projectsGrid = document.getElementById("projects-grid");
-  const boundaryGlyph = (b) =>
-    b === "Verified to x86" ? "◈◈◈" :
-    b === "AnTT Kernel Checked" ? "◈◈" :
-    b === "Spec Check Only" ? "◈" : "◇";
+function projectMetric(project) {
+  if (state.projectSort === "proof") return projectProofLevels.get(project.proof_boundary) ?? 0;
+  if (state.projectSort === "active") return Date.parse(project.last_active_at) || 0;
+  return project.stars ?? -1;
+}
 
-  projectsGrid.innerHTML = data.projects.map((p) => `
+function projectGitHubStats(project) {
+  if (!project.repo_full_name) return `<span>${esc(t("projects.noStats"))}</span>`;
+  const n = (value) => value.toLocaleString(state.lang);
+  return [
+    project.stars == null ? "" : `<span aria-label="${esc(t("projects.stars"))}: ${n(project.stars)}">★ ${n(project.stars)}</span>`,
+    project.forks == null ? "" : `<span>${esc(t("projects.forks"))}: ${n(project.forks)}</span>`,
+    project.language ? `<span>${esc(project.language)}</span>` : "",
+    project.open_issues_count == null ? "" : `<a href="#queue" data-queue-repo="${esc(project.repo_full_name)}">${esc(t("projects.open"))}: ${n(project.open_issues_count)} ↗</a>`,
+  ].join("");
+}
+
+function projectLink(project) {
+  const name = esc(project.name);
+  try {
+    const url = new URL(project.repo_url);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return `<a class="repo-name" href="${esc(url.href)}" target="_blank" rel="noreferrer">${name} ↗</a>`;
+    }
+  } catch {}
+  return `<span class="repo-name">${name}</span>`;
+}
+
+function renderProjects() {
+  if (!state.overview) return;
+  const projects = state.overview.projects.filter((p) => !state.projectFilter ||
+    p.proof_boundary === state.projectFilter || p.category === state.projectFilter);
+  projects.sort((a, b) => projectMetric(b) - projectMetric(a) ||
+    (b.stars ?? -1) - (a.stars ?? -1) || a.name.localeCompare(b.name));
+  projectsStatus.removeAttribute("data-i18n");
+  projectsStatus.hidden = projects.length > 0;
+  projectsStatus.textContent = projects.length ? "" : t("projects.empty");
+
+  projectsGrid.innerHTML = projects.map((p) => `
     <article class="card ${p.proof_boundary === "Verified to x86" ? "scale-corner" : ""}">
       <div class="card-top">
-        <a class="repo-name" href="${esc(p.repo_url)}" target="_blank" rel="noreferrer">${esc(p.name)} ↗</a>
-        <span class="badge ${boundaryClass(p.proof_boundary)}"><span class="badge-glyph">${boundaryGlyph(p.proof_boundary)}</span>${esc(p.proof_boundary)}</span>
+        ${projectLink(p)}
+        <span class="badge ${boundaryClass(p.proof_boundary)}"><span class="badge-glyph" aria-hidden="true">${
+          "◈".repeat(Math.max(0, (projectProofLevels.get(p.proof_boundary) ?? 0) - 1)) || "◇"
+        }</span>${esc(p.proof_boundary === "Not documented" ? t("projects.notDocumented") : p.proof_boundary)}</span>
       </div>
-      <p class="card-desc"><strong>${esc(p.tagline)}</strong> — ${esc(p.description)}</p>
-      ${p.proof_notes ? `<div class="proof-note">${esc(p.proof_notes)}</div>` : ""}
-      <div class="card-foot">
+      <div class="project-meta">
         <span>${esc(p.category)}</span>
-        <span>${p.author_handle ? `@${esc(p.author_handle)}` : "community"}</span>
+        <span>${p.author_handle ? `@${esc(p.author_handle)}` : esc(t("projects.community"))}</span>
       </div>
+      <p class="card-desc">${p.tagline ? `<strong class="project-tagline">${esc(p.tagline)}</strong>` : ""}${
+        p.tagline && p.description && p.tagline !== p.description ? " — " : ""
+      }${p.description && p.tagline !== p.description ? `<span class="project-desc">${esc(p.description)}</span>` : ""}</p>
+      ${p.proof_notes ? `<div class="proof-note project-notes">${esc(p.proof_notes)}</div>` : `<p class="project-no-notes">${esc(t("projects.noNotes"))}</p>`}
+      <div class="project-stats">${projectGitHubStats(p)}</div>
     </article>
   `).join("");
 }
@@ -259,13 +296,16 @@ async function loadOverview() {
   translateOverviewTexts();
 }
 
+let queueRequest = 0;
 async function loadQueue() {
+  const request = ++queueRequest;
   const params = new URLSearchParams({ kind: state.kind, limit: "60" });
   if (state.repo) params.set("repo", state.repo);
   if (state.q) params.set("q", state.q);
 
   const res = await fetch(`/api/items?${params.toString()}`);
   const { items } = await res.json();
+  if (request !== queueRequest) return;
   state.items = items || [];
   renderQueue();
   if (state.translateTitles) {
@@ -325,6 +365,37 @@ document.getElementById("queue-search").addEventListener("input", (e) => {
   }, 180);
 });
 
+const projectFilters = document.getElementById("project-filters");
+projectFilters.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-project-filter]");
+  if (!button) return;
+  state.projectFilter = button.dataset.projectFilter;
+  projectFilters.querySelectorAll("[data-project-filter]").forEach((el) => {
+    el.setAttribute("aria-pressed", String(el === button));
+  });
+  renderProjects();
+  translateOverviewTexts();
+});
+document.getElementById("project-sort").addEventListener("change", (e) => {
+  state.projectSort = e.target.value;
+  renderProjects();
+  translateOverviewTexts();
+});
+projectsGrid.addEventListener("click", (e) => {
+  const link = e.target.closest("[data-queue-repo]");
+  if (!link) return;
+  clearTimeout(searchTimer);
+  state.repo = link.dataset.queueRepo;
+  state.kind = "all";
+  state.q = "";
+  document.getElementById("repo-filter").value = state.repo;
+  document.getElementById("queue-search").value = "";
+  document.querySelectorAll(".seg button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.kind === "all");
+  });
+  loadQueue();
+});
+
 // Manual Sync
 document.getElementById("sync-btn").addEventListener("click", async (e) => {
   const btn = e.currentTarget;
@@ -338,33 +409,6 @@ document.getElementById("sync-btn").addEventListener("click", async (e) => {
     btn.textContent = t("queue.sync");
     triggerBrandRattle();
   }
-});
-
-// Watch Repo Form
-document.getElementById("watch-repo-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msg = document.getElementById("watch-repo-msg");
-  const repo = document.getElementById("watch-repo-input").value.trim();
-  const submitted_by = document.getElementById("watch-repo-by").value.trim();
-  msg.className = "form-msg";
-  msg.textContent = "Verifying repo on GitHub & fetching open PRs/issues...";
-
-  const res = await fetch("/api/repos", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ repo, submitted_by }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    msg.className = "form-msg error";
-    msg.textContent = data.error || "Failed to add repository.";
-    return;
-  }
-  msg.textContent = data.alreadyWatched
-    ? data.message
-    : `Now watching ${data.repo.full_name} (${data.sync?.itemsSynced ?? 0} open items synced).`;
-  e.target.reset();
-  await Promise.all([loadOverview(), loadQueue()]);
 });
 
 // Subscribe Form
@@ -480,8 +524,6 @@ function renderAuthControls() {
   if (currentUser) {
     const subEmail = document.getElementById("sub-email");
     if (subEmail && !subEmail.value && currentUser.email) subEmail.value = currentUser.email;
-    const watchBy = document.getElementById("watch-repo-by");
-    if (watchBy && !watchBy.value && currentUser.name) watchBy.value = currentUser.name;
     const pAuthor = document.getElementById("p-author");
     if (pAuthor && !pAuthor.value && currentUser.name) pAuthor.value = currentUser.name;
   }
@@ -605,11 +647,11 @@ if (state.kind !== "all") {
   }
 })();
 
-// Auto-translate Watched Repos & Projects cards for all languages (and non-English -> EN)
+// Auto-translate project cards for all languages (and non-English -> EN)
 async function translateOverviewTexts() {
   const lang = state.lang || "en";
   const nodes = Array.from(
-    document.querySelectorAll("#repos-grid .repo-desc, #projects-grid .project-tagline, #projects-grid .project-desc, #projects-grid .project-notes")
+    projectsGrid.querySelectorAll(".project-tagline, .project-desc, .project-notes")
   );
   if (!nodes.length) return;
   const originals = nodes.map((el) => {

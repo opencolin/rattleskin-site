@@ -703,3 +703,4 @@ try {
 } catch {
   // Column already exists
 }
+try { db.exec("ALTER TABLE watched_repos ADD COLUMN pushed_at TEXT"); } catch {}

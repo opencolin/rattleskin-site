@@ -4,7 +4,8 @@ import { db } from "./db";
 import { fetchRepoMetadata, parseRepoInput, syncAllRepos, syncRepo } from "./github";
 import { getLeaderboard } from "./leaderboard";
 import { buildDailyDigest, buildDigest, buildRssFeed, isDigestFrequency } from "./digest";
-import { isSpamItem } from "./spam";
+import { isSpamItem, type FilterableItem } from "./spam";
+import { buildProjectDirectory, type ProjectListing, type WatchedRepo } from "./project-directory";
 import meetupAttendees from "./meetup-attendees.json";
 import { existsSync } from "node:fs";
 import { join, normalize } from "node:path";
@@ -203,15 +204,18 @@ const server = Bun.serve({
     // --- API: Overview ---
     if (req.method === "GET" && pathname === "/api/overview") {
       const repos = db
-        .query("SELECT * FROM watched_repos ORDER BY is_upstream DESC, stars DESC, created_at DESC")
+        .query<WatchedRepo, []>("SELECT * FROM watched_repos ORDER BY is_upstream DESC, stars DESC, created_at DESC")
         .all();
-      const projects = db
-        .query("SELECT * FROM projects ORDER BY featured DESC, created_at DESC")
+      const listings = db
+        .query<ProjectListing, []>("SELECT * FROM projects ORDER BY featured DESC, created_at DESC")
         .all();
       const allOpen = db
-        .query("SELECT kind, title, body, summary, author FROM github_items WHERE state = 'open'")
-        .all() as any[];
+        .query<FilterableItem & { kind: string; repo_full_name: string; updated_at: string }, []>(
+          "SELECT kind, title, body, summary, author, repo_full_name, updated_at FROM github_items WHERE state = 'open'"
+        )
+        .all();
       const cleanOpen = allOpen.filter((r) => !isSpamItem(r));
+      const projects = buildProjectDirectory(repos, listings, cleanOpen);
       const counts = {
         repos: repos.length,
         projects: projects.length,

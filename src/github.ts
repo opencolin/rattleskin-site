@@ -137,6 +137,16 @@ export function parseRepoInput(input: string): { owner: string; name: string; fu
   return null;
 }
 
+export function githubRepoSlug(url: string) {
+  try {
+    const { protocol, hostname, pathname, search, hash } = new URL(url);
+    if (!["http:", "https:"].includes(protocol) || hostname !== "github.com" || search || hash) return null;
+    return pathname.match(/^\/([a-z0-9_.-]+\/[a-z0-9_.-]+)\/?$/i)?.[1].replace(/\.git$/i, "").toLowerCase() ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export interface SyncResult {
   repo: string;
   ok: boolean;
@@ -196,16 +206,17 @@ export async function syncRepo(fullName: string, force = false): Promise<SyncRes
       db.prepare(`
         UPDATE watched_repos
         SET description = COALESCE(NULLIF(?, ''), description), stars = ?,
-          forks = ?, open_issues_count = ?, default_branch = ?, language = ?, html_url = ?
+          forks = ?, open_issues_count = ?, default_branch = ?, language = ?, html_url = ?, pushed_at = ?
         WHERE full_name = ?
       `).run(
         meta.description || "",
         meta.stargazers_count ?? 0,
-          meta.forks_count ?? 0,
+        meta.forks_count ?? 0,
         meta.open_issues_count ?? 0,
         meta.default_branch || "main",
         meta.language || "",
         meta.html_url || `https://github.com/${fullName}`,
+        meta.pushed_at ?? null,
         fullName
       );
     }

@@ -36,10 +36,10 @@ function titleLink(title, url) {
 function labelValue(element, label) {
   const visible = text("span", "", element.textContent);
   visible.setAttribute("aria-hidden", "true");
-  element.replaceChildren(visible, text("span", "leaderboard-sr-only", label));
+  element.replaceChildren(visible, text("span", "sr-only", label));
 }
 
-function row(rank, title, url, subtitle, count, unit, boundary) {
+function row(rank, title, url, subtitle, count, unit) {
   const item = document.createElement("li");
   item.className = "leaderboard-row";
   if (rank === 1) item.classList.add("leaderboard-first");
@@ -50,25 +50,11 @@ function row(rank, title, url, subtitle, count, unit, boundary) {
   details.className = "leaderboard-details";
   details.append(titleLink(title, url));
   if (subtitle) details.append(text("div", "leaderboard-subtitle", subtitle));
-  if (boundary) {
-    const variant = boundary === "Verified to x86" ? "verified"
-      : boundary === "AnTT Kernel Checked" || boundary === "Spec Check Only" ? "antt" : "unproved";
-    details.append(text("span", `badge ${variant}`, boundary));
-  }
-
   const metric = text("span", "leaderboard-metric", count === null ? "—" : number.format(count));
   if (count === null) labelValue(metric, `${unit} unavailable`);
   else metric.append(text("span", "leaderboard-unit", unit));
   item.append(position, details, metric);
   return item;
-}
-
-function renderList(id, rows) {
-  document.getElementById(`${id}-list`).replaceChildren(...rows);
-  document.getElementById(`${id}-empty`).hidden = rows.length > 0;
-  const count = document.getElementById(`${id}-count`);
-  count.textContent = number.format(rows.length);
-  count.hidden = false;
 }
 
 function formatCount(count, singular) {
@@ -83,6 +69,54 @@ function accountDetails(person) {
   if (person.projects) parts.push(formatCount(person.projects, "listed project"));
   return parts.join(" · ");
 }
+
+const peopleSearch = document.getElementById("people-search");
+const peopleSort = document.getElementById("people-sort");
+const peopleList = document.getElementById("people-list");
+const peopleEmpty = document.getElementById("people-empty");
+const peopleCount = document.getElementById("people-count");
+const metricLabels = { score: "point", commits: "commit", pullRequests: "PR", issues: "issue" };
+let leaderboard;
+
+function renderPeople() {
+  if (!leaderboard) return;
+  const { contributors, contributorRepos } = leaderboard;
+  const query = peopleSearch.value.trim().toLowerCase().replace(/^@/, "");
+  const sort = peopleSort.value;
+  const unit = metricLabels[sort];
+  const label = sort === "score" ? "activity points" : peopleSort.selectedOptions[0].textContent.toLowerCase();
+  peopleList.setAttribute("aria-label", `GitHub accounts ranked by ${label}`);
+  const sorted = sort === "score" ? contributors : [...contributors].sort((a, b) =>
+    b[sort] - a[sort] || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+  let previous;
+  let position;
+  const rows = [];
+  sorted.forEach((person, index) => {
+    const value = person[sort];
+    if (value !== previous) position = index + 1;
+    previous = value;
+    const name = person.name.toLowerCase();
+    const repos = Object.hasOwn(contributorRepos ?? {}, name) ? contributorRepos[name] : [];
+    const matchedRepo = query && repos.find((repo) => repo.toLowerCase().includes(query));
+    if (query && !name.includes(query) && !matchedRepo) return;
+    rows.push(row(
+      sort === "score" ? person.rank : value ? position : null,
+      `@${person.name}`,
+      `https://github.com/${encodeURIComponent(person.name)}`,
+      [accountDetails(person), matchedRepo].filter(Boolean).join(" · "),
+      sort === "score" ? value || null : value,
+      value === 1 ? unit : `${unit}s`,
+    ));
+  });
+  peopleList.replaceChildren(...rows);
+  peopleEmpty.hidden = rows.length > 0;
+  peopleEmpty.textContent = query ? "No builders match your search." : "No contributors have been recorded yet.";
+  peopleCount.textContent = number.format(rows.length);
+  peopleCount.hidden = false;
+}
+
+peopleSearch.addEventListener("input", renderPeople);
+peopleSort.addEventListener("change", renderPeople);
 
 function showLeaderboardStatus(status, message, retryLabel) {
   status.textContent = message ? `${message} ` : "";
@@ -103,24 +137,9 @@ async function loadLeaderboard() {
   try {
     const response = await fetch("/api/contributors");
     if (!response.ok) throw new Error("Could not load the leaderboard");
-    const { contributors, projects, coverage, refreshing } = await response.json();
-    renderList("people", contributors.map((person) => row(
-      person.rank,
-      `@${person.name}`,
-      `https://github.com/${encodeURIComponent(person.name)}`,
-      accountDetails(person),
-      person.score || null,
-      person.score === 1 ? "point" : "points",
-    )));
-    renderList("projects", projects.map((project) => row(
-      project.rank,
-      project.name,
-      project.url,
-      [project.author ? `@${project.author}` : "", project.description].filter(Boolean).join(" · "),
-      project.stars,
-      project.stars === 1 ? "star" : "stars",
-      project.proofBoundary,
-    )));
+    leaderboard = await response.json();
+    const { coverage, refreshing } = leaderboard;
+    renderPeople();
     if (coverage.synced < coverage.watched || coverage.activitySynced < coverage.watched) {
       const watched = number.format(coverage.watched);
       const message = `Coverage: commits from ${number.format(coverage.synced)} of ${watched} repositories; issues and PRs from ${number.format(coverage.activitySynced)} of ${watched}.`;

@@ -1,6 +1,6 @@
 import { db } from "./db";
 import {
-  fetchRepoContributorActivity, fetchRepoContributors, GitHubRateLimitError,
+  fetchRepoContributorActivity, fetchRepoContributors, githubRepoSlug, GitHubRateLimitError,
   type GitHubContributor, type GitHubContributorActivity,
 } from "./github";
 
@@ -38,16 +38,6 @@ interface ActivitySnapshot extends SnapshotTime {
   activity_json: string;
 }
 
-function repoSlug(url: string) {
-  try {
-    const { protocol, hostname, pathname, search, hash } = new URL(url);
-    if (!["http:", "https:"].includes(protocol) || hostname !== "github.com" || search || hash) return null;
-    return pathname.match(/^\/([a-z0-9_.-]+\/[a-z0-9_.-]+)\/?$/i)?.[1].replace(/\.git$/i, "").toLowerCase() ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function rank<T extends { name: string }>(entries: T[], score: (entry: T) => number | null) {
   entries.sort((a, b) =>
     (score(b) ?? -1) - (score(a) ?? -1) || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
@@ -63,6 +53,7 @@ function rank<T extends { name: string }>(entries: T[], score: (entry: T) => num
 
 export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: Snapshot[], activitySnapshots: ActivitySnapshot[]) {
   const people = new Map<string, { name: string; commits: number; issues: number; pullRequests: number; projects: number }>();
+  const reposByContributor = new Map<string, Set<string>>();
   const reposBySlug = new Map(repos.map((repo) => [repo.full_name.toLowerCase(), repo]));
   const upstreamOwners = new Set(repos.filter((repo) => repo.is_upstream).map((repo) => repo.full_name.split("/")[0].toLowerCase()));
   const getPerson = (name: string) => {
@@ -74,10 +65,17 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
     }
     return person;
   };
+  const recordRepo = (name: string, slug: string) => {
+    const key = name.toLowerCase();
+    const names = reposByContributor.get(key) ?? new Set<string>();
+    names.add(reposBySlug.get(slug.toLowerCase())?.full_name ?? slug);
+    reposByContributor.set(key, names);
+  };
 
   for (const snapshot of snapshots) {
     for (const { login, contributions } of JSON.parse(snapshot.contributors_json) as GitHubContributor[]) {
       getPerson(login).commits += contributions;
+      recordRepo(login, snapshot.repo_full_name);
     }
   }
   for (const snapshot of activitySnapshots) {
@@ -85,12 +83,13 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
       const person = getPerson(login);
       person.issues += issues;
       person.pullRequests += pullRequests;
+      recordRepo(login, snapshot.repo_full_name);
     }
   }
 
   const listedRepos = new Set<string>();
   const projects = listings.map((project) => {
-    const slug = repoSlug(project.repo_url);
+    const slug = githubRepoSlug(project.repo_url);
     const repo = slug ? reposBySlug.get(slug) : null;
     if (slug) listedRepos.add(slug);
 
@@ -98,6 +97,7 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
     if (/^[a-z0-9](?:[a-z0-9-]{0,38})$/i.test(author) &&
       (!upstreamOwners.has(author.toLowerCase()) || people.has(author.toLowerCase()))) {
       getPerson(author).projects++;
+      if (slug) recordRepo(author, slug);
     }
 
     return {
@@ -127,6 +127,7 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
   }));
   return {
     contributors: rank(contributors, (person) => person.score || null),
+    contributorRepos: Object.fromEntries([...reposByContributor].map(([name, names]) => [name, [...names].sort()])),
     projects: rank(projects, (project) => project.stars),
     coverage: { synced: snapshots.length, activitySynced: activitySnapshots.length, watched: repos.length },
   };

@@ -25,6 +25,7 @@
 
 .leaderboard-jumps {
   display: flex;
+  flex-wrap: wrap;
   gap: 24px;
   font: 12px var(--font-mono);
   color: var(--ink-dim);
@@ -35,14 +36,8 @@
   color: var(--accent);
 }
 
-.leaderboard-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: clamp(24px, 5vw, 56px);
-  margin-top: 40px;
-}
-
 .leaderboard-panel {
+  margin-top: 40px;
   scroll-margin-top: 84px;
 }
 
@@ -77,6 +72,31 @@
 
 .leaderboard-panel-head p {
   margin: 0;
+}
+
+.leaderboard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.leaderboard-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink-dim);
+  font: 12px var(--font-mono);
+}
+
+.leaderboard-controls label:first-child {
+  flex: 1 1 240px;
+  max-width: 400px;
+}
+
+.leaderboard-controls .input {
+  min-width: 0;
 }
 
 .leaderboard-list {
@@ -148,38 +168,17 @@
   font-size: 13px;
 }
 
-.leaderboard-details .badge {
-  margin-top: 6px;
-  white-space: normal;
-}
-
 .leaderboard-status {
   margin: 20px 0 0;
 }
 
-.leaderboard-status:not([hidden]) + .leaderboard-grid {
+.leaderboard-status:not([hidden]) + .leaderboard-panel {
   margin-top: 24px;
 }
 
 .leaderboard-note {
   max-width: 72ch;
   margin: 24px 0 48px;
-}
-
-.leaderboard-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media (max-width: 720px) {
-  .leaderboard-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
