@@ -39,7 +39,7 @@ function labelValue(element, label) {
   element.replaceChildren(visible, text("span", "sr-only", label));
 }
 
-function row(rank, title, url, subtitle, count, unit, projects = []) {
+function row(rank, title, url, subtitle, count, unit, projects = [], avatarHandle = "") {
   const item = document.createElement("li");
   item.className = "leaderboard-row";
   if (rank === 1) item.classList.add("leaderboard-first");
@@ -72,7 +72,23 @@ function row(rank, title, url, subtitle, count, unit, projects = []) {
   const metric = text("span", "leaderboard-metric", count === null ? "—" : number.format(count));
   if (count === null) labelValue(metric, `${unit} unavailable`);
   else metric.append(text("span", "leaderboard-unit", unit));
-  item.append(position, details, metric);
+  const avatarWrap = document.createElement("span");
+  avatarWrap.className = "leaderboard-avatar";
+  avatarWrap.setAttribute("aria-hidden", "true");
+  if (avatarHandle) {
+    const img = document.createElement("img");
+    img.src = `https://github.com/${encodeURIComponent(avatarHandle)}.png?size=80`;
+    img.alt = "";
+    img.width = 34;
+    img.height = 34;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      avatarWrap.replaceChildren(text("span", "leaderboard-avatar-fallback", avatarHandle.slice(0, 2).toUpperCase()));
+    }, { once: true });
+    avatarWrap.append(img);
+  }
+  item.append(position, avatarWrap, details, metric);
   return item;
 }
 
@@ -127,6 +143,7 @@ function renderPeople() {
       sort === "score" ? value || null : value,
       value === 1 ? unit : `${unit}s`,
       listedProjects,
+      person.name,
     ));
   });
   peopleList.replaceChildren(...rows);
