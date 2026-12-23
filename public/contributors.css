@@ -186,3 +186,29 @@
     scroll-behavior: auto;
   }
 }
+
+.leaderboard-project-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.leaderboard-project-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong, var(--line-strong));
+  border-radius: 999px;
+  background: var(--bg-elev, var(--surface));
+  font-family: var(--font-mono, var(--mono));
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+a.leaderboard-project-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}

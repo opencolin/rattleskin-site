@@ -52,7 +52,7 @@ function rank<T extends { name: string }>(entries: T[], score: (entry: T) => num
 }
 
 export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: Snapshot[], activitySnapshots: ActivitySnapshot[]) {
-  const people = new Map<string, { name: string; commits: number; issues: number; pullRequests: number; projects: number }>();
+  const people = new Map<string, { name: string; commits: number; issues: number; pullRequests: number; projects: number; listedProjects: Array<{ name: string; url: string }> }>();
   const reposByContributor = new Map<string, Set<string>>();
   const reposBySlug = new Map(repos.map((repo) => [repo.full_name.toLowerCase(), repo]));
   const upstreamOwners = new Set(repos.filter((repo) => repo.is_upstream).map((repo) => repo.full_name.split("/")[0].toLowerCase()));
@@ -60,7 +60,7 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
     const key = name.toLowerCase();
     let person = people.get(key);
     if (!person) {
-      person = { name, commits: 0, issues: 0, pullRequests: 0, projects: 0 };
+      person = { name, commits: 0, issues: 0, pullRequests: 0, projects: 0, listedProjects: [] };
       people.set(key, person);
     }
     return person;
@@ -96,7 +96,11 @@ export function buildLeaderboard(repos: Repo[], listings: Project[], snapshots: 
     const author = project.author_handle;
     if (/^[a-z0-9](?:[a-z0-9-]{0,38})$/i.test(author) &&
       (!upstreamOwners.has(author.toLowerCase()) || people.has(author.toLowerCase()))) {
-      getPerson(author).projects++;
+      const authorPerson = getPerson(author);
+      authorPerson.projects++;
+      if (!authorPerson.listedProjects.some((item) => item.name === project.name)) {
+        authorPerson.listedProjects.push({ name: project.name, url: project.repo_url });
+      }
       if (slug) recordRepo(author, slug);
     }
 

@@ -39,7 +39,7 @@ function labelValue(element, label) {
   element.replaceChildren(visible, text("span", "sr-only", label));
 }
 
-function row(rank, title, url, subtitle, count, unit) {
+function row(rank, title, url, subtitle, count, unit, projects = []) {
   const item = document.createElement("li");
   item.className = "leaderboard-row";
   if (rank === 1) item.classList.add("leaderboard-first");
@@ -50,6 +50,25 @@ function row(rank, title, url, subtitle, count, unit) {
   details.className = "leaderboard-details";
   details.append(titleLink(title, url));
   if (subtitle) details.append(text("div", "leaderboard-subtitle", subtitle));
+  if (projects.length) {
+    const chips = document.createElement("div");
+    chips.className = "leaderboard-project-chips";
+    for (const proj of projects) {
+      let chip;
+      try {
+        const parsed = new URL(proj.url);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          chip = text("a", "leaderboard-project-chip", `${proj.name} ↗`);
+          chip.href = parsed.href;
+          chip.target = "_blank";
+          chip.rel = "noreferrer";
+        }
+      } catch {}
+      if (!chip) chip = text("span", "leaderboard-project-chip", proj.name);
+      chips.append(chip);
+    }
+    details.append(chips);
+  }
   const metric = text("span", "leaderboard-metric", count === null ? "—" : number.format(count));
   if (count === null) labelValue(metric, `${unit} unavailable`);
   else metric.append(text("span", "leaderboard-unit", unit));
@@ -66,7 +85,6 @@ function accountDetails(person) {
   if (person.score) {
     parts.push(formatCount(person.commits, "commit"), formatCount(person.issues, "issue"), formatCount(person.pullRequests, "PR"));
   }
-  if (person.projects) parts.push(formatCount(person.projects, "listed project"));
   return parts.join(" · ");
 }
 
@@ -97,8 +115,10 @@ function renderPeople() {
     previous = value;
     const name = person.name.toLowerCase();
     const repos = Object.hasOwn(contributorRepos ?? {}, name) ? contributorRepos[name] : [];
+    const listedProjects = Array.isArray(person.listedProjects) ? person.listedProjects : [];
     const matchedRepo = query && repos.find((repo) => repo.toLowerCase().includes(query));
-    if (query && !name.includes(query) && !matchedRepo) return;
+    const matchedProj = query && listedProjects.find((p) => p.name.toLowerCase().includes(query));
+    if (query && !name.includes(query) && !matchedRepo && !matchedProj) return;
     rows.push(row(
       sort === "score" ? person.rank : value ? position : null,
       `@${person.name}`,
@@ -106,6 +126,7 @@ function renderPeople() {
       [accountDetails(person), matchedRepo].filter(Boolean).join(" · "),
       sort === "score" ? value || null : value,
       value === 1 ? unit : `${unit}s`,
+      listedProjects,
     ));
   });
   peopleList.replaceChildren(...rows);

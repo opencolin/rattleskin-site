@@ -36,12 +36,12 @@ test("ranks the sum of commits, issues, and PRs across repos and shares tied ran
     ],
   );
   expect(result.contributors).toEqual([
-    { name: "Alice", commits: 4, issues: 1, pullRequests: 1, projects: 1, score: 6, rank: 1 },
-    { name: "Carol", commits: 0, issues: 5, pullRequests: 1, projects: 0, score: 6, rank: 1 },
-    { name: "Bob", commits: 4, issues: 0, pullRequests: 0, projects: 0, score: 4, rank: 3 },
-    { name: "Eden", commits: 0, issues: 0, pullRequests: 3, projects: 0, score: 3, rank: 4 },
-    { name: "Dave", commits: 2, issues: 0, pullRequests: 0, projects: 0, score: 2, rank: 5 },
-    { name: "Writer", commits: 0, issues: 0, pullRequests: 0, projects: 1, score: 0, rank: null },
+    { name: "Alice", commits: 4, issues: 1, pullRequests: 1, projects: 1, listedProjects: [{ name: "Tool", url: "https://github.com/example/tool" }], score: 6, rank: 1 },
+    { name: "Carol", commits: 0, issues: 5, pullRequests: 1, projects: 0, listedProjects: [], score: 6, rank: 1 },
+    { name: "Bob", commits: 4, issues: 0, pullRequests: 0, projects: 0, listedProjects: [], score: 4, rank: 3 },
+    { name: "Eden", commits: 0, issues: 0, pullRequests: 3, projects: 0, listedProjects: [], score: 3, rank: 4 },
+    { name: "Dave", commits: 2, issues: 0, pullRequests: 0, projects: 0, listedProjects: [], score: 2, rank: 5 },
+    { name: "Writer", commits: 0, issues: 0, pullRequests: 0, projects: 1, listedProjects: [{ name: "Experiment", url: "https://github.com/anthropics/rattle/issues/123" }], score: 0, rank: null },
   ]);
   expect(result.coverage).toEqual({ synced: 2, activitySynced: 2, watched: 3 });
 });
