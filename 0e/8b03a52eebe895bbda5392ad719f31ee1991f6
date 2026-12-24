@@ -1,0 +1,32 @@
+src/project-directory.ts
+  s_75b3f378e71be3::t_4a855cea12a1d3 32-39
+  s_75b3f378e71be3::t_932bd7a6383976 96-103
+public/app.js
+  s_75b3f378e71be3::t_da8ec2f5aa1650 167
+  s_75b3f378e71be3::t_dec6ac7ad67654 76-88
+src/db.ts
+  s_75b3f378e71be3::t_2ecdca9d81cf09 117-135
+public/styles.css
+  s_75b3f378e71be3::t_c4a8a0340ea2f0 663-684
+src/server.ts
+  s_75b3f378e71be3::t_b3a813dba7c3bb 12
+  s_75b3f378e71be3::t_4291e41792053a 113-144
+  s_75b3f378e71be3::t_02743142d0bcc5 446-447,451-538
+  s_75b3f378e71be3::t_e16a7f99abfbcb 539
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0e8b03a52eebe895bbda5392ad719f31ee1991f6",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
