@@ -73,6 +73,19 @@ function relTime(iso) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
+function attestedBadge(p) {
+  if (p.verification_status === "failed") {
+    return `<span class="badge attest-fail" title="${esc(p.verification_error || "Attestation failed")}">⚠ attestation failed</span>`;
+  }
+  if (!p.verified_boundary) return "";
+  const when = p.verified_at ? ` · ${new Date(p.verified_at).toISOString().slice(0, 10)}` : "";
+  const cls = p.mismatch ? "attest-mismatch" : "attest-ok";
+  const label = p.mismatch
+    ? `✓ ${p.verified_boundary} — claimed ${p.proof_boundary}`
+    : `✓ ${p.verified_boundary}`;
+  return `<span class="badge ${cls}" title="Attested by rattle-trigger on x86-64${esc(when)}">✓ ${esc(label)}${esc(when)}</span>`;
+}
+
 function boundaryClass(boundary) {
   if (boundary === "Verified to x86") return "verified";
   if (boundary === "AnTT Kernel Checked" || boundary === "Spec Check Only") return "antt";
@@ -151,6 +164,7 @@ function renderProjects() {
           "◈".repeat(Math.max(0, (projectProofLevels.get(p.proof_boundary) ?? 0) - 1)) || "◇"
         }</span>${esc(p.proof_boundary === "Not documented" ? t("projects.notDocumented") : p.proof_boundary)}</span>
       </div>
+      ${attestedBadge(p) ? `<div class="project-attest">${attestedBadge(p)}</div>` : ""}
       <div class="project-meta">
         <span>${esc(p.category)}</span>
         <span>${p.author_handle ? `@${esc(p.author_handle)}` : esc(t("projects.community"))}</span>

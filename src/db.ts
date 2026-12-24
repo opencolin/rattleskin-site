@@ -114,6 +114,25 @@ CREATE INDEX IF NOT EXISTS idx_items_repo ON github_items(repo_full_name);
 try { db.exec("ALTER TABLE github_items ADD COLUMN body TEXT DEFAULT '';"); } catch {}
 try { db.exec("ALTER TABLE github_items ADD COLUMN summary TEXT DEFAULT '';"); } catch {}
 
+// Proof-boundary attestation columns (written by the Trigger.dev proof-boundary-bot)
+try { db.exec("ALTER TABLE projects ADD COLUMN verified_boundary TEXT;"); } catch {}
+try { db.exec("ALTER TABLE projects ADD COLUMN verified_at TEXT;"); } catch {}
+try { db.exec("ALTER TABLE projects ADD COLUMN proof_receipt_url TEXT;"); } catch {}
+try { db.exec("ALTER TABLE projects ADD COLUMN axiom_list TEXT DEFAULT '';"); } catch {}
+try { db.exec("ALTER TABLE projects ADD COLUMN mismatch INTEGER;"); } catch {}
+try { db.exec("ALTER TABLE projects ADD COLUMN verification_status TEXT;"); } catch {}
+try { db.exec("ALTER TABLE projects ADD COLUMN verification_error TEXT;"); } catch {}
+try { db.exec("ALTER TABLE projects ADD COLUMN crate_path TEXT DEFAULT '';"); } catch {}
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS bench_runs (
+  run_id TEXT PRIMARY KEY,
+  generated_at TEXT,
+  matrix_json TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+
 export function seedIfEmpty() {
   const repoCount = db.query("SELECT COUNT(*) as c FROM watched_repos").get() as { c: number };
   if (repoCount.c === 0) {

@@ -29,6 +29,14 @@ export interface ProjectListing {
   author_handle: string;
   featured: number;
   created_at: string;
+  verified_boundary?: string | null;
+  verified_at?: string | null;
+  proof_receipt_url?: string | null;
+  axiom_list?: string | null;
+  mismatch?: number | null;
+  verification_status?: string | null;
+  verification_error?: string | null;
+  crate_path?: string | null;
 }
 
 function latestDate(...dates: (string | null | undefined)[]) {
@@ -85,6 +93,14 @@ export function buildProjectDirectory(
       author_handle: repo.owner,
       featured: 0,
       created_at: repo.created_at,
+      verified_boundary: null,
+      verified_at: null,
+      proof_receipt_url: null,
+      axiom_list: null,
+      mismatch: null,
+      verification_status: null,
+      verification_error: null,
+      crate_path: null,
     }, repo));
   }
   return projects;

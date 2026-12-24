@@ -9,6 +9,7 @@ import { buildProjectDirectory, type ProjectListing, type WatchedRepo } from "./
 import meetupAttendees from "./meetup-attendees.json";
 import { existsSync } from "node:fs";
 import { join, normalize } from "node:path";
+import { timingSafeEqual } from "node:crypto";
 
 const PORT = Number(process.env.PORT || 3477);
 const OPENLUMA_URL = (process.env.OPENLUMA_URL || "http://localhost:3488").replace(/\/+$/, "");
@@ -107,6 +108,38 @@ function isValidHttpUrl(raw: string): boolean {
   } catch {
     return false;
   }
+}
+
+// Bearer auth for machine-write endpoints (proof-boundary-bot, rattlebench).
+// The bot sends RATTLE_API_KEY; when unset, writes are closed rather than open.
+function requireApiKey(req: Request): Response | null {
+  const expected = process.env.RATTLE_API_KEY;
+  if (!expected) return json({ error: "API key not configured on this hub." }, 503);
+  const got = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const a = Buffer.from(got), b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+    return json({ error: "Unauthorized." }, 401);
+  }
+  return null;
+}
+
+// After a project is submitted, ask Trigger.dev to attest its proof boundary.
+// Fire-and-forget: only runs when TRIGGER_SECRET_KEY is configured on the hub.
+function enqueueProofBoundary(project: { id: number; repo_url: string; proof_boundary: string; crate_path?: string | null }) {
+  const key = process.env.TRIGGER_SECRET_KEY;
+  if (!key) return;
+  fetch("https://api.trigger.dev/api/v1/tasks/proof-boundary-bot/trigger", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      payload: {
+        project_id: project.id,
+        repo_url: project.repo_url,
+        crate_path: project.crate_path || undefined,
+        claimed_boundary: project.proof_boundary,
+      },
+    }),
+  }).catch((err) => console.error("[attest] trigger enqueue failed:", err));
 }
 
 // Kick off an initial non-blocking sync on startup so the review queue is live immediately.
@@ -410,8 +443,98 @@ const server = Bun.serve({
         }
       }
 
-      const project = db.query("SELECT * FROM projects WHERE repo_url = ?").get(repoUrl);
+      const project = db.query("SELECT * FROM projects WHERE repo_url = ?").get(repoUrl) as any;
+      if (project) enqueueProofBoundary(project);
       return json({ project }, 201);
+    }
+
+    // --- API: Project list for the proof-boundary bot (docs/proof-boundary.md) ---
+    if (req.method === "GET" && pathname === "/api/projects") {
+      const rows = db.query<any, []>(`
+        SELECT id, name, repo_url, crate_path, proof_boundary, verified_boundary, verified_at, verification_status, mismatch
+        FROM projects ORDER BY id
+      `).all();
+      const projects = rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        repo_url: r.repo_url,
+        crate_path: r.crate_path || undefined,
+        claimed_boundary: r.proof_boundary,
+        verified_boundary: r.verified_boundary ?? undefined,
+        verified_at: r.verified_at ?? undefined,
+        verification_status: r.verification_status ?? undefined,
+        mismatch: r.mismatch == null ? undefined : Boolean(r.mismatch),
+      }));
+      return json({ projects });
+    }
+
+    // --- API: Proof-boundary attestation write (docs/proof-boundary.md) ---
+    if (req.method === "PATCH" && pathname.startsWith("/api/projects/")) {
+      const auth = requireApiKey(req);
+      if (auth) return auth;
+      const id = Number(pathname.split("/").pop());
+      if (!Number.isInteger(id) || id <= 0) return badRequest("Invalid project id.");
+      const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+      if (!body) return badRequest("Invalid JSON payload.");
+
+      const status = body.verification_status;
+      if (status !== "attested" && status !== "failed") {
+        return badRequest("verification_status must be \"attested\" or \"failed\".");
+      }
+      const verifiedBoundary = body.verified_boundary;
+      const boundaryOk = verifiedBoundary === null || verifiedBoundary === undefined ||
+        verifiedBoundary === "Verified to x86" || verifiedBoundary === "AnTT Kernel Checked" || verifiedBoundary === "Unproved";
+      if (!boundaryOk) return badRequest("Invalid verified_boundary.");
+      const verifiedAt = typeof body.verified_at === "string" && !Number.isNaN(Date.parse(body.verified_at))
+        ? body.verified_at : null;
+      if (status === "attested" && (!verifiedBoundary || !verifiedAt)) {
+        return badRequest("attested requires verified_boundary and verified_at.");
+      }
+      const receiptUrl = typeof body.proof_receipt_url === "string" ? body.proof_receipt_url.slice(0, 500) : null;
+      const axioms = Array.isArray(body.axiom_list)
+        ? JSON.stringify(body.axiom_list.filter((a) => typeof a === "string").slice(0, 64))
+        : null;
+      const mismatch = typeof body.mismatch === "boolean" ? (body.mismatch ? 1 : 0) : null;
+      const verr = typeof body.verification_error === "string" ? body.verification_error.slice(0, 500) : null;
+
+      const { changes } = db.prepare(`
+        UPDATE projects SET
+          verified_boundary = ?, verified_at = ?, proof_receipt_url = ?, axiom_list = ?,
+          mismatch = ?, verification_status = ?, verification_error = ?
+        WHERE id = ?
+      `).run(
+        status === "attested" ? verifiedBoundary : null,
+        verifiedAt, receiptUrl, axioms, mismatch, status, verr, id
+      );
+      if (!changes) return badRequest("Project not found.", 404);
+      return json({ project: db.query("SELECT * FROM projects WHERE id = ?").get(id) });
+    }
+
+    // --- API: RattleBench matrix upsert (docs/rattlebench.md) ---
+    if (req.method === "POST" && pathname === "/api/bench") {
+      const auth = requireApiKey(req);
+      if (auth) return auth;
+      const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+      if (!body || typeof body.run_id !== "string" || !body.run_id) {
+        return badRequest("run_id is required.");
+      }
+      if (!Array.isArray(body.cells)) return badRequest("cells must be an array.");
+      const generatedAt = typeof body.generated_at === "string" ? body.generated_at : null;
+      db.prepare(`
+        INSERT INTO bench_runs (run_id, generated_at, matrix_json) VALUES (?, ?, ?)
+        ON CONFLICT(run_id) DO UPDATE SET generated_at = excluded.generated_at, matrix_json = excluded.matrix_json
+      `).run(body.run_id.slice(0, 120), generatedAt, JSON.stringify(body));
+      return json({ stored: true, run_id: body.run_id }, 201);
+    }
+
+    // --- API: RattleBench leaderboard (public read) ---
+    if (req.method === "GET" && pathname === "/api/bench") {
+      const latest = db.query<any, []>("SELECT * FROM bench_runs ORDER BY created_at DESC LIMIT 1").get();
+      const runs = db.query<any, []>("SELECT run_id, generated_at, created_at FROM bench_runs ORDER BY created_at DESC LIMIT 50").all();
+      if (!latest) return json({ runs, latest: null });
+      let matrix = null;
+      try { matrix = JSON.parse(latest.matrix_json); } catch {}
+      return json({ runs, latest: matrix });
     }
 
     // --- API: Subscribe to Digest ---
